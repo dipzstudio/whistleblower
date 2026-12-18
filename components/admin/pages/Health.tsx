@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
-import { call } from "../api";
+import { call, API_BASE } from "../api";
 import { PageHead, Card, Ic, Badge, Toggle, Skeleton, ErrorBox, Spark, ago } from "../ui";
 
 const META: Record<string, { label: string; icon: string; text: string }> = {
@@ -16,8 +16,9 @@ export default function Health() {
   async function run() {
     setBusy(true); setErr("");
     const t = Date.now();
-    const r = await call("/api/super/health");
+    try { await fetch(API_BASE + "/health", { cache: "no-store" }); } catch {}
     setApiMs(Date.now() - t);
+    const r = await call("/api/super/health");
     setBusy(false);
     if (r.ok) { setD(r.data); setAt(new Date()); } else setErr(r.status === 0 ? "The API did not answer. That itself is the finding: the Worker may be down." : "Could not run the checks.");
   }

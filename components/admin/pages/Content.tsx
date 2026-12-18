@@ -14,6 +14,7 @@ function useSetting<T>(all: Record<string, { value: any; updated_at: string }> |
   const [val, setVal] = useState<T>(base);
   const [orig, setOrig] = useState<string>(JSON.stringify(base));
   const [saving, setSaving] = useState(false);
+  const [savedAt, setSavedAt] = useState<string | undefined>();
   useEffect(() => { setVal(base); setOrig(JSON.stringify(base)); /* eslint-disable-next-line */ }, [all, key]);
   const dirty = JSON.stringify(val) !== orig;
   async function save(tf?: (v: T) => T) {
@@ -21,9 +22,9 @@ function useSetting<T>(all: Record<string, { value: any; updated_at: string }> |
     setSaving(true);
     const r = await call("/api/admin/settings", { key, value });
     setSaving(false);
-    if (r.ok) { setVal(value); setOrig(JSON.stringify(value)); toast("Saved. The website shows this within a minute."); } else toast(r.status === 403 ? "Your role cannot change this." : "Could not save. Try again.", "err");
+    if (r.ok) { setSavedAt(new Date().toISOString()); setVal(value); setOrig(JSON.stringify(value)); toast("Saved. The website shows this within a minute."); } else toast(r.status === 403 ? "Your role cannot change this." : "Could not save. Try again.", "err");
   }
-  return { val, set: setVal, dirty, saving, save, updated: all?.[key]?.updated_at };
+  return { val, set: setVal, dirty, saving, save, updated: savedAt || all?.[key]?.updated_at };
 }
 
 function Multi({ label, v, on, area, hint }: { label: string; v: L3; on: (v: L3) => void; area?: boolean; hint?: string }) {
