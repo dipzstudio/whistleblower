@@ -1,16 +1,24 @@
 import type { ReactNode } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Hind_Siliguri, Source_Serif_4, Noto_Serif_Bengali } from "next/font/google";
+import "@fontsource/hind-siliguri/latin-400.css";
+import "@fontsource/hind-siliguri/latin-500.css";
+import "@fontsource/hind-siliguri/latin-600.css";
+import "@fontsource/hind-siliguri/bengali-400.css";
+import "@fontsource/hind-siliguri/bengali-500.css";
+import "@fontsource/hind-siliguri/bengali-600.css";
+import "@fontsource/source-serif-4/latin-400.css";
+import "@fontsource/source-serif-4/latin-600.css";
+import "@fontsource/source-serif-4/latin-700.css";
+import "@fontsource/noto-serif-bengali/bengali-500.css";
+import "@fontsource/noto-serif-bengali/bengali-600.css";
+import "@fontsource/noto-serif-bengali/bengali-700.css";
 import "../../globals.css";
 import { isLang, ORG, langs } from "@/lib/i18n";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import AskMe from "@/components/AskMe";
 
-const hind = Hind_Siliguri({ subsets: ["bengali", "latin"], weight: ["400", "500", "600"], variable: "--f-sans", display: "swap" });
-const serif = Source_Serif_4({ subsets: ["latin"], weight: ["400", "600", "700"], variable: "--f-serif", display: "swap" });
-const bnSerif = Noto_Serif_Bengali({ subsets: ["bengali"], weight: ["500", "600", "700"], variable: "--f-bnserif", display: "swap" });
 
 export const dynamicParams = false;
 export const generateStaticParams = () => langs.map((lang) => ({ lang }));
@@ -32,8 +40,8 @@ export default async function LangLayout({ children, params }: { children: React
   const { lang } = await params;
   if (!isLang(lang)) notFound();
   return (
-    <html lang={lang} className={`${hind.variable} ${serif.variable} ${bnSerif.variable}`}>
-      <body style={{ ["--sans" as string]: "var(--f-sans), 'Segoe UI', sans-serif", ["--serif" as string]: "var(--f-serif), var(--f-bnserif), Georgia, serif" }}>
+    <html lang={lang}>
+      <body>
         <Header lang={lang} />
         <main id="main">{children}</main>
         <Footer lang={lang} />

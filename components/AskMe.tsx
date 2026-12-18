@@ -76,7 +76,7 @@ export default function AskMe({ lang: siteLang }: { lang: Lang }) {
   const input = useRef<HTMLInputElement>(null);
   const s = S[cl ?? siteLang];
 
-  const langBtns: Btn[] = [{ label: "English", act: "lang:en", ic: "🇬🇧" }, { label: "বাংলা", act: "lang:bn", ic: "🇮🇳" }];
+  const langBtns: Btn[] = [{ label: "English", act: "lang:en" }, { label: "বাংলা", act: "lang:bn" }];
   const menuBtns = (l: Lang): Btn[] => [...MENU.map((m) => ({ label: m[l], act: "topic:" + m.id, ic: ICON[m.id] })), { label: S[l].change, act: "lang", ic: "🌐", cls: "alt" }];
 
   // First time the panel opens: hello, then ask for a language (unless the visitor already picked one on this device).

@@ -96,8 +96,8 @@ export default function Header({ lang }: { lang: Lang }) {
           <div className="right">
             <div className="langbox" role="group" aria-label={label}>
               <svg className="globe" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c3 3.500 3 14.500 0 18M12 3c-3 3.500-3 14.500 0 18" /></svg>
-              <button type="button" lang="en" aria-pressed={lang === "en"} title="English" aria-label="English" onClick={() => choose("en")}>EN</button>
-              <button type="button" lang="bn" aria-pressed={lang === "bn"} title="বাংলা" aria-label="বাংলা" onClick={() => choose("bn")}>বাং</button>
+              <button type="button" lang="en" aria-pressed={lang === "en"} title="English" aria-label="English" onClick={() => choose("en")}>E</button>
+              <button type="button" lang="bn" aria-pressed={lang === "bn"} title="বাংলা" aria-label="বাংলা" onClick={() => choose("bn")}>অ</button>
             </div>
             <Link href={L("/donate")} className="btn donate top-donate">{n.donate[lang]}</Link>
             <button className="menu-toggle" aria-expanded={open} aria-controls="nav" aria-label={n.menu[lang]} onClick={() => setOpen(true)}>
