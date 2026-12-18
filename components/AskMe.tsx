@@ -1,0 +1,161 @@
+"use client";
+import { useEffect, useRef, useState } from "react";
+import { MENU } from "@/lib/menu";
+import type { Lang } from "@/lib/i18n";
+import { topicAnswer, freeAnswer } from "@/lib/askme";
+
+// The chat has its own language, chosen inside the chat. It does not follow the site's Language box.
+const CHAT_KEY = "wba_chat_lang";
+
+type Btn = { label: string; act: string; cls?: string };
+type Msg = { role: "user" | "bot"; text: string; btns?: Btn[]; row?: boolean; link?: string };
+
+const S = {
+  en: {
+    title: "Ask us", sub: "Automated helper. For anything urgent, call us.",
+    confirm: "You have selected English.", menuQ: "What would you like to know about? Choose an option, or type your question.",
+    main: "Main menu", change: "Change language", close: "Close", send: "Send",
+    ph: "Type your question", thinking: "Looking it up…", err: "Sorry, something went wrong. Please call us.",
+    see: "Open this page →", typeFirst: "Choose a language first",
+  },
+  bn: {
+    title: "জিজ্ঞাসা করুন", sub: "স্বয়ংক্রিয় সহকারী। জরুরি হলে ফোন করুন।",
+    confirm: "আপনি বাংলা বেছে নিয়েছেন।", menuQ: "কোন বিষয়ে জানতে চান? একটি বিকল্প বেছে নিন, অথবা নিজের প্রশ্ন লিখুন।",
+    main: "প্রধান মেনু", change: "ভাষা বদলান", close: "বন্ধ করুন", send: "পাঠান",
+    ph: "আপনার প্রশ্ন লিখুন", thinking: "খুঁজে দেখছি…", err: "দুঃখিত, কিছু সমস্যা হয়েছে। অনুগ্রহ করে ফোন করুন।",
+    see: "এই পাতাটি খুলুন →", typeFirst: "আগে ভাষা বেছে নিন",
+  },
+};
+
+const HELLO = "Hello, and welcome to Whistle Blower Association.\nনমস্কার, হুইসেল ব্লোয়ার অ্যাসোসিয়েশনে আপনাকে স্বাগতম।";
+const PICK = "Please select your preferred language.\nআপনার পছন্দের ভাষা বেছে নিন।";
+
+function Robot({ size = 32 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 40 40" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+      <path d="M20 9V4" />
+      <circle cx="20" cy="3.5" r="1.8" fill="currentColor" stroke="none" />
+      <rect x="7" y="9" width="26" height="23" rx="9" />
+      <path d="M3.5 18v7M36.5 18v7" />
+      <circle className="eye" cx="14.5" cy="19.5" r="2.5" fill="currentColor" stroke="none" />
+      <circle className="eye" cx="25.5" cy="19.5" r="2.5" fill="currentColor" stroke="none" />
+      <path d="M14.5 26.5c3.2 2.6 7.8 2.6 11 0" />
+    </svg>
+  );
+}
+
+export default function AskMe({ lang: siteLang }: { lang: Lang }) {
+  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [text, setText] = useState("");
+  const [cl, setCl] = useState<Lang | null>(null);
+  const [msgs, setMsgs] = useState<Msg[]>([]);
+  const started = useRef(false);
+  const log = useRef<HTMLDivElement>(null);
+  const input = useRef<HTMLInputElement>(null);
+  const s = S[cl ?? siteLang];
+
+  const langBtns: Btn[] = [{ label: "English", act: "lang:en" }, { label: "বাংলা", act: "lang:bn" }];
+  const menuBtns = (l: Lang): Btn[] => [...MENU.map((m) => ({ label: m[l], act: "topic:" + m.id })), { label: S[l].change, act: "lang" }];
+
+  // First time the panel opens: hello, then ask for a language (unless the visitor already picked one on this device).
+  useEffect(() => {
+    if (!open || started.current) return;
+    started.current = true;
+    let saved: string | null = null;
+    try { saved = localStorage.getItem(CHAT_KEY); } catch {}
+    if (saved === "en" || saved === "bn") {
+      setCl(saved);
+      setMsgs([{ role: "bot", text: HELLO.split("\n")[saved === "bn" ? 1 : 0] }, { role: "bot", text: S[saved].menuQ, btns: menuBtns(saved) }]);
+    } else {
+      setMsgs([{ role: "bot", text: HELLO }, { role: "bot", text: PICK, btns: langBtns, row: true }]);
+    }
+  }, [open]); // eslint-disable-line
+  useEffect(() => { log.current?.scrollTo({ top: log.current.scrollHeight, behavior: "smooth" }); }, [msgs, busy]);
+  useEffect(() => { if (open && cl) input.current?.focus(); }, [open, cl]);
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", k);
+    return () => window.removeEventListener("keydown", k);
+  }, []);
+
+  const push = (...m: Msg[]) => setMsgs((x) => [...x.map((y) => ({ ...y, btns: undefined })), ...m]);
+
+  function chooseLang(l: Lang) {
+    try { localStorage.setItem(CHAT_KEY, l); } catch {}
+    setCl(l);
+    push({ role: "user", text: l === "bn" ? "বাংলা" : "English" }, { role: "bot", text: S[l].confirm }, { role: "bot", text: S[l].menuQ, btns: menuBtns(l) });
+  }
+
+  async function reply(get: () => Promise<{ text: string; link?: string }>, l: Lang) {
+    setBusy(true);
+    try {
+      const a = await get();
+      push({ role: "bot", text: a.text, link: a.link, btns: [{ label: S[l].main, act: "menu", cls: "main" }] });
+    } catch {
+      push({ role: "bot", text: S[l].err, btns: [{ label: S[l].main, act: "menu", cls: "main" }] });
+    }
+    setBusy(false);
+  }
+
+  function act(a: string, label: string) {
+    if (busy) return;
+    if (a.startsWith("lang:")) return chooseLang(a.slice(5) as Lang);
+    if (!cl) return;
+    if (a === "lang") { try { localStorage.removeItem(CHAT_KEY); } catch {} setCl(null); return push({ role: "bot", text: PICK, btns: langBtns, row: true }); }
+    if (a === "menu") return push({ role: "bot", text: s.menuQ, btns: menuBtns(cl) });
+    if (a.startsWith("topic:")) { push({ role: "user", text: label }); return void reply(async () => topicAnswer(a.slice(6), cl, siteLang), cl); }
+  }
+
+  function send(q: string) {
+    q = q.trim();
+    if (!q || busy || !cl) return;
+    const history = msgs.filter((m) => m.text).slice(-6).map((m) => ({ role: m.role === "user" ? "user" : "assistant", content: m.text }));
+    push({ role: "user", text: q });
+    setText("");
+    void reply(() => freeAnswer(q, history, cl, siteLang), cl);
+  }
+
+  if (!open)
+    return (
+      <button className="ask-fab" onClick={() => setOpen(true)} aria-label={siteLang === "bn" ? "জিজ্ঞাসা করুন, সহায়তা চ্যাট খুলুন" : "Open help chat"} title={siteLang === "bn" ? "জিজ্ঞাসা করুন" : "Ask us"}>
+        <Robot size={34} />
+      </button>
+    );
+
+  return (
+    <section className="ask" role="dialog" aria-label={s.title}>
+      <header>
+        <div className="who">
+          <span className="face"><Robot size={24} /></span>
+          <div><b>{s.title}</b><span>{s.sub}</span></div>
+        </div>
+        <button onClick={() => setOpen(false)}>{s.close}</button>
+      </header>
+      <div className="log" ref={log} aria-live="polite">
+        {msgs.map((m, i) =>
+          m.role === "user" ? (
+            <div key={i} className="me">{m.text}</div>
+          ) : (
+            <div key={i} style={{ display: "contents" }}>
+              <div className="bot">
+                {m.text}
+                {m.link && <a href={m.link}>{s.see}</a>}
+              </div>
+              {m.btns && i === msgs.length - 1 && (
+                <div className={`opts${m.row ? " row" : ""}`}>
+                  {m.btns.map((b) => (<button key={b.act} className={b.cls} onClick={() => act(b.act, b.label)}>{b.label}</button>))}
+                </div>
+              )}
+            </div>
+          )
+        )}
+        {busy && <div className="bot small">{s.thinking}</div>}
+      </div>
+      <form onSubmit={(e) => { e.preventDefault(); send(text); }}>
+        <input ref={input} value={text} onChange={(e) => setText(e.target.value)} placeholder={cl ? s.ph : s.typeFirst} aria-label={cl ? s.ph : s.typeFirst} maxLength={500} disabled={!cl} />
+        <button disabled={busy || !cl || !text.trim()}>{s.send}</button>
+      </form>
+    </section>
+  );
+}

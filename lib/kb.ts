@@ -1,0 +1,114 @@
+// Knowledge base the AskMe chat answers from. The admin portal will edit this later.
+// Everything here is DRAFT until the association confirms it. Keep it in step with the pages.
+import type { Lang } from "./i18n";
+import { PHONE, EMAIL } from "./i18n";
+
+export type Chunk = { id: string; url: string; en: string; bn: string; kw: string };
+
+export const KB: Chunk[] = [
+  {
+    id: "about",
+    url: "/about",
+    kw: "about who whistle blower association ngo organisation mission আমরা কারা সংস্থা সম্পর্কে",
+    en: "Whistle Blower Association is a non-profit working with children and families in West Bengal.\n\nWhat we do:\n• Shelter children, and give them healthcare, food and education\n• Help parents adopt a child legally\n• Help raise funds for people in need\n• Give food, clothes and other supplies to clubs and groups at festivals and occasions, so they reach poor and needy people\n\nWe protect every child's identity and publish our accounts.",
+    bn: "হুইসেল ব্লোয়ার অ্যাসোসিয়েশন পশ্চিমবঙ্গের শিশু ও পরিবারের পাশে কাজ করা একটি অলাভজনক সংস্থা।\n\nআমাদের কাজ:\n• শিশুদের আশ্রয়, স্বাস্থ্যসেবা, খাবার ও শিক্ষা দেওয়া\n• আইনসম্মতভাবে দত্তক নিতে অভিভাবকদের সাহায্য করা\n• অভাবী মানুষের জন্য তহবিল তুলতে সাহায্য করা\n• উৎসব ও অনুষ্ঠানে ক্লাব ও সংগঠনের মাধ্যমে গরিব ও দুঃস্থ মানুষের কাছে খাবার, জামাকাপড় ও অন্যান্য সামগ্রী পৌঁছে দেওয়া\n\nআমরা প্রতিটি শিশুর পরিচয় সুরক্ষিত রাখি এবং আমাদের হিসাব প্রকাশ করি।",
+  },
+  {
+    id: "work",
+    url: "/what-we-do",
+    kw: "work programme programs shelter home stay health healthcare medicine doctor sick food meals nutrition education school study books tuition children orphan আশ্রয় স্বাস্থ্য চিকিৎসা ডাক্তার খাবার পুষ্টি শিক্ষা স্কুল পড়াশোনা শিশু অনাথ কাজ",
+    en: "Our work with children:\n• Shelter: a safe home with trained caregivers\n• Healthcare: regular check-ups, vaccinations and treatment when a child is ill\n• Food: regular, nutritious meals\n• Education: school admission, books, uniform and extra tuition\n\nThe full details are on the What we do page.",
+    bn: "শিশুদের নিয়ে আমাদের কাজ:\n• আশ্রয়: প্রশিক্ষিত যত্নকর্মীদের সঙ্গে নিরাপদ ঘর\n• স্বাস্থ্যসেবা: নিয়মিত স্বাস্থ্যপরীক্ষা, টিকা এবং অসুস্থ হলে চিকিৎসা\n• খাবার: নিয়মিত পুষ্টিকর খাবার\n• শিক্ষা: স্কুলে ভর্তি, বই, ইউনিফর্ম ও অতিরিক্ত পড়ানো\n\nপুরো বিবরণ 'আমাদের কাজ' পাতায় আছে।",
+  },
+  {
+    id: "gethelp",
+    url: "/get-help",
+    kw: "help need support child danger shelter treatment hungry school fees problem সাহায্য দরকার বিপদ শিশু আশ্রয় চিকিৎসা ক্ষুধার্ত ফি সমস্যা",
+    en: "If you or someone you know needs help for a child, open the Get help page and tell us what is happening: shelter, medical help, food or schooling. A person from our team will call you back.\n\nIf a child is in danger right now, call Childline 1098 or the police on 112 first, then us.",
+    bn: "আপনার বা আপনার চেনা কোনো শিশুর সাহায্য দরকার হলে 'সাহায্য চাই' পাতায় কী হচ্ছে জানান: আশ্রয়, চিকিৎসা, খাবার বা স্কুলের খরচ। আমাদের দলের একজন আপনাকে ফোন করবেন।\n\nশিশু এখনই বিপদে থাকলে আগে চাইল্ডলাইন ১০৯৮ বা পুলিশ ১১২-এ ফোন করুন, তারপর আমাদের।",
+  },
+  {
+    id: "adopt",
+    url: "/adopt",
+    kw: "adopt adoption parents child legal process cara carings papers documents eligibility দত্তক নেওয়া অভিভাবক আইনি নিয়ম প্রক্রিয়া কাগজ যোগ্যতা",
+    en: "Adoption: we help parents adopt a child legally. In India adoption is regulated by the Juvenile Justice Act and run through the government's Central Adoption Resource Authority (CARA) and its CARINGS portal. We guide you through registration, documents, the home study and the court process.\n\nWe never arrange an adoption outside the law, and nobody should ever pay money for a child.\n\nSend an enquiry from the Adopt page and our team will call you. The exact steps and eligibility will be confirmed here by the association.",
+    bn: "দত্তক: আমরা অভিভাবকদের আইনসম্মতভাবে শিশু দত্তক নিতে সাহায্য করি। ভারতে দত্তক কিশোর ন্যায় আইন দ্বারা নিয়ন্ত্রিত এবং সরকারের কেন্দ্রীয় দত্তক সংস্থান কর্তৃপক্ষ (CARA) ও তার CARINGS পোর্টালের মাধ্যমে হয়। নিবন্ধন, কাগজপত্র, পারিবারিক মূল্যায়ন ও আদালতের ধাপে আমরা পথ দেখাই।\n\nআইনের বাইরে আমরা কখনও দত্তকের ব্যবস্থা করি না, আর শিশুর জন্য কারও টাকা দেওয়া উচিত নয়।\n\n'দত্তক নিন' পাতা থেকে অনুসন্ধান পাঠান, আমাদের দল আপনাকে ফোন করবে। সঠিক ধাপ ও যোগ্যতা সংস্থা এখানে নিশ্চিত করবে।",
+  },
+  {
+    id: "donate",
+    url: "/donate",
+    kw: "donate donation give money pay upi card monthly receipt 80g tax bank transfer দান টাকা পেমেন্ট মাসিক রসিদ কর ব্যাংক",
+    en: "Donating: open the Donate page, choose once or monthly, choose an amount and where it should go (shelter, healthcare, food, education, festival giving or wherever it is needed most).\n\nUPI, card and bank transfer will be available, and tax receipts (80G) will be issued once the association confirms its registration. In this draft no payment is taken yet.\n\nYou can also give food, clothes and supplies; see festival and occasion giving.",
+    bn: "দান: 'দান করুন' পাতায় একবার না প্রতি মাসে তা বেছে নিন, অঙ্ক ঠিক করুন এবং কোথায় যাবে তা বলুন (আশ্রয়, স্বাস্থ্যসেবা, খাবার, শিক্ষা, উৎসবে দান বা যেখানে সবচেয়ে বেশি দরকার)।\n\nUPI, কার্ড ও ব্যাংক ট্রান্সফার চালু হবে, আর সংস্থা নিবন্ধন নিশ্চিত করলে ৮০জি কর-রসিদ দেওয়া হবে। এই খসড়ায় এখনও কোনো পেমেন্ট নেওয়া হয় না।\n\nখাবার, জামাকাপড় ও সামগ্রীও দিতে পারেন; দেখুন 'উৎসব ও অনুষ্ঠানে দান'।",
+  },
+  {
+    id: "fundraise",
+    url: "/fundraise",
+    kw: "fundraise fundraiser campaign raise funds needy medical emergency treatment bill তহবিল সংগ্রহ চাঁদা অভাবী জরুরি চিকিৎসা বিল",
+    en: "Fundraising for people in need: if a person or family needs money, for example for medical treatment, a child's schooling, an emergency or basic needs, we can help raise funds.\n\nHow it works: you send the details, our team visits and verifies the case, we publish it, and money goes towards the actual bill or fees. Documents such as ID and medical reports will be needed. The final process will be confirmed by the association.",
+    bn: "অভাবী মানুষের জন্য তহবিল: কোনো মানুষ বা পরিবারের টাকার দরকার হলে, যেমন চিকিৎসা, শিশুর পড়াশোনা, জরুরি অবস্থা বা মৌলিক প্রয়োজনে, আমরা তহবিল তুলতে সাহায্য করি।\n\nকীভাবে হয়: আপনি বিবরণ পাঠান, আমাদের দল গিয়ে ঘটনাটি যাচাই করে, আমরা তা প্রকাশ করি, এবং টাকা সরাসরি আসল বিল বা ফি-র দিকে যায়। পরিচয়পত্র ও চিকিৎসার রিপোর্টের মতো কাগজ লাগবে। চূড়ান্ত প্রক্রিয়া সংস্থা নিশ্চিত করবে।",
+  },
+  {
+    id: "festival",
+    url: "/festival",
+    kw: "festival puja durga kali diwali eid christmas club food clothes blanket distribution occasion উৎসব পুজো ক্লাব খাবার জামাকাপড় কম্বল বিতরণ ঈদ দুর্গা",
+    en: "Festival and occasion giving: clubs, puja committees, housing societies, schools and groups can work with us to give food, clothes and other supplies to poor and needy people during festivals and occasions.\n\nTell us what you want to give, when, and how many people you hope to reach. We help plan, pack and distribute, and send you a short report afterwards. Register on the Festival page.",
+    bn: "উৎসব ও অনুষ্ঠানে দান: ক্লাব, পুজো কমিটি, আবাসন সমিতি, স্কুল ও সংগঠন আমাদের সঙ্গে মিলে উৎসব ও অনুষ্ঠানে গরিব ও দুঃস্থ মানুষকে খাবার, জামাকাপড় ও অন্যান্য সামগ্রী দিতে পারে।\n\nকী দিতে চান, কবে, কতজনের কাছে পৌঁছাতে চান জানান। পরিকল্পনা, প্যাকিং ও বিতরণে আমরা সাহায্য করি, পরে ছোট একটি প্রতিবেদনও পাঠাই। 'উৎসবে দান' পাতায় নথিভুক্ত করুন।",
+  },
+  {
+    id: "volunteer",
+    url: "/volunteer",
+    kw: "volunteer join member help time স্বেচ্ছাসেবক সদস্য যোগ দিন সময়",
+    en: "Volunteering: anyone aged 18 or over can offer time or skills, such as teaching, health support, cooking, transport or office work. Fill in the Volunteer page and we will contact you. Because we work with children, volunteers are introduced to the team and are never left alone with a child.",
+    bn: "স্বেচ্ছাসেবা: ১৮ বছর বা তার বেশি বয়সী যে কেউ সময় বা দক্ষতা দিয়ে সাহায্য করতে পারেন, যেমন পড়ানো, স্বাস্থ্য সহায়তা, রান্না, যাতায়াত বা অফিসের কাজ। 'স্বেচ্ছাসেবক হন' পাতা পূরণ করুন, আমরা যোগাযোগ করব। শিশুদের নিয়ে কাজ করি বলে স্বেচ্ছাসেবকদের দলের সঙ্গে পরিচয় করানো হয় এবং কাউকে শিশুর সঙ্গে একা রাখা হয় না।",
+  },
+  {
+    id: "account",
+    url: "/account",
+    kw: "account login sign in register signup password profile receipts history member membership অ্যাকাউন্ট লগ ইন নিবন্ধন পাসওয়ার্ড প্রোফাইল রসিদ সদস্য সদস্যপদ",
+    en: "Your account: sign up with your name, email and a password (8 or more characters). After signing in, My account shows your details and your donation history.\n\nIf you forget your password, contact us and we will reset it. Self-service reset and editing your details are coming.",
+    bn: "আপনার অ্যাকাউন্ট: নাম, ইমেল ও পাসওয়ার্ড (৮ বা তার বেশি অক্ষর) দিয়ে সাইন আপ করুন। লগ ইন করলে 'আমার অ্যাকাউন্ট'-এ আপনার তথ্য ও দানের ইতিহাস দেখা যাবে।\n\nপাসওয়ার্ড ভুলে গেলে আমাদের জানান, আমরা রিসেট করে দেব। নিজে রিসেট ও তথ্য বদলানোর সুবিধা আসছে।",
+  },
+  {
+    id: "contact",
+    url: "/contact",
+    kw: "contact phone call email address office reach যোগাযোগ ফোন ইমেল ঠিকানা অফিস",
+    en: `Contact us:\nPhone: ${PHONE}\nEmail: ${EMAIL}\nOffice address and hours will be added. You can also use the form on the Contact page. A child in danger? Call Childline 1098.`,
+    bn: `যোগাযোগ:\nফোন: ${PHONE}\nইমেল: ${EMAIL}\nঅফিসের ঠিকানা ও সময় যোগ করা হবে। 'যোগাযোগ' পাতার ফর্মও ব্যবহার করতে পারেন। শিশু বিপদে থাকলে চাইল্ডলাইন ১০৯৮-এ ফোন করুন।`,
+  },
+  {
+    id: "trust",
+    url: "/transparency",
+    kw: "registration 80g 12a fcra trust audit accounts report transparent নিবন্ধন হিসাব স্বচ্ছতা অডিট রিপোর্ট",
+    en: "Registration and accounts: our registration numbers, 80G/12A details, audited accounts, annual reports, governing board and child protection policy will be published on the Accounts and registration page. They are not yet added in this draft.",
+    bn: "নিবন্ধন ও হিসাব: আমাদের নিবন্ধন নম্বর, ৮০জি/১২এ-র তথ্য, অডিট করা হিসাব, বার্ষিক প্রতিবেদন, পরিচালন সমিতি ও শিশু সুরক্ষা নীতি 'হিসাব ও নিবন্ধন' পাতায় প্রকাশ করা হবে। এই খসড়ায় এখনও যোগ হয়নি।",
+  },
+];
+
+const tok = (s: string) => (s.toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu) ?? []).filter((w) => w.length > 1);
+const STOP = new Set("the and for how what does do can you your are is to of in on a an i we me my it with about this that need want get please tell".split(" "));
+
+export function retrieve(q: string, n = 3): Chunk[] {
+  const qt = new Set(tok(q).filter((w) => !STOP.has(w)));
+  if (!qt.size) return [];
+  return KB.map((c) => {
+    const kw = new Set(tok(c.kw));
+    const bag = new Set(tok(c.en + " " + c.bn));
+    let s = 0;
+    for (const t of qt) {
+      if (kw.has(t)) s += 3;
+      else if (bag.has(t)) s += 1;
+      else if (t.length > 3) {
+        // loose stem match (adopt / adoption) against keywords only
+        for (const b of kw) if (b.length > 3 && b.startsWith(t.slice(0, 5)) && t.startsWith(b.slice(0, 5))) { s += 2; break; }
+      }
+    }
+    return { c, s };
+  })
+    .filter((x) => x.s > 0)
+    .sort((a, b) => b.s - a.s)
+    .slice(0, n)
+    .map((x) => x.c);
+}
+
+export const text = (c: Chunk, l: Lang) => c[l];
