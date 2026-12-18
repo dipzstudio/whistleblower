@@ -1,4 +1,5 @@
 "use client";
+import { tr } from "@/lib/i18n";
 import { useEffect, useState } from "react";
 import { api, getToken, setToken } from "@/lib/api";
 import LogoutButton from "./LogoutButton";
@@ -7,7 +8,7 @@ import type { Lang } from "@/lib/i18n";
 type Me = { user: { name: string; email: string; phone: string | null; role: string }; donations: { id: number; amount: number; frequency: string; status: string; created_at: string }[] };
 
 export default function AccountView({ lang }: { lang: Lang }) {
-  const t = (en: string, bn: string) => (lang === "bn" ? bn : en);
+  const t = (en: string, bn: string) => tr(lang, en, bn);
   const [me, setMe] = useState<Me | null>(null);
   const [state, setState] = useState<"load" | "ok" | "err">("load");
 
@@ -20,7 +21,7 @@ export default function AccountView({ lang }: { lang: Lang }) {
     });
   }, [lang]);
 
-  const fmt = (s: string) => new Date(s).toLocaleDateString(lang === "bn" ? "bn-IN" : "en-IN", { day: "numeric", month: "short", year: "numeric" });
+  const fmt = (s: string) => new Date(s).toLocaleDateString(lang === "bn" ? "bn-IN" : lang === "hi" ? "hi-IN" : "en-IN", { day: "numeric", month: "short", year: "numeric" });
 
   if (state === "load") return <section className="band"><div className="wrap"><p className="small">{t("Loading…", "লোড হচ্ছে…")}</p></div></section>;
   if (state === "err" || !me) return <section className="band"><div className="wrap"><p>{t("We could not load your account. Please try again in a moment.", "আপনার অ্যাকাউন্ট লোড করা গেল না। একটু পরে আবার চেষ্টা করুন।")}</p></div></section>;

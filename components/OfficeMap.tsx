@@ -1,4 +1,5 @@
 "use client";
+import { tr, type Lang } from "@/lib/i18n";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 
@@ -6,7 +7,7 @@ type Office = { label?: string; address?: string; lat: number; lng: number; zoom
 // Shown until the office details load from the server (they are edited from the admin portal).
 const FALLBACK: Office = { label: "Our office", address: "", lat: 22.5726, lng: 88.3639, zoom: 15 };
 
-export default function OfficeMap({ lang }: { lang: "en" | "bn" }) {
+export default function OfficeMap({ lang }: { lang: Lang }) {
   const [o, setO] = useState<Office>(FALLBACK);
   useEffect(() => {
     let live = true;
@@ -14,7 +15,7 @@ export default function OfficeMap({ lang }: { lang: "en" | "bn" }) {
     return () => { live = false; };
   }, []);
   const q = `${o.lat},${o.lng}`;
-  const t = (en: string, bn: string) => (lang === "bn" ? bn : en);
+  const t = (en: string, bn: string) => tr(lang, en, bn);
   return (
     <div className="omap">
       <iframe title={t("Map of our office", "আমাদের অফিসের মানচিত্র")} loading="lazy" referrerPolicy="no-referrer-when-downgrade"

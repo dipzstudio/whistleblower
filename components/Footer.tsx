@@ -42,10 +42,10 @@ export default function Footer({ lang }: { lang: Lang }) {
             <li>{I("M3 6h18v12H3zM3 7l9 7 9-7")}<a href={`mailto:${EMAIL}`}>{EMAIL}</a></li>
             <li>{I("M12 3l9 16H3zM12 10v4M12 17v.1")}<span>{f.childline[lang]}</span></li>
           </ul>
-          <p className="f-note">{lang === "bn" ? "পশ্চিমবঙ্গ · শিশু, পরিবার, সমাজ" : "West Bengal · Children, families, community"}</p>
+          <p className="f-note">{ui.foot.tag[lang]}</p>
         </div>
 
-        <nav className="f-nav" aria-label={lang === "bn" ? "সব পাতা" : "All pages"}>
+        <nav className="f-nav" aria-label={ui.foot.all[lang]}>
           <ul>
             {links.map(([href, label]) => (<li key={href}><Link href={href}>{label}</Link></li>))}
           </ul>

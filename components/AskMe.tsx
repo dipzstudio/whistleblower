@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { MENU } from "@/lib/menu";
-import type { Lang } from "@/lib/i18n";
+import { isLang, LANG_NAME, langs, type Lang } from "@/lib/i18n";
 import { topicAnswer, freeAnswer } from "@/lib/askme";
 import { api, getToken } from "@/lib/api";
 
@@ -14,13 +14,20 @@ type Btn = { label: string; act: string; cls?: string; ic?: string };
 const ICON: Record<string, string> = { about: "💚", work: "🏠", gethelp: "🆘", adopt: "👪", donate: "🎁", fundraise: "🤝", festival: "🪔", volunteer: "🙌", account: "👤", trust: "📄", contact: "📞" };
 type Msg = { role: "user" | "bot"; text: string; btns?: Btn[]; row?: boolean; link?: string };
 
-const S = {
+const S: Record<Lang, { title: string; sub: string; confirm: string; menuQ: string; main: string; change: string; close: string; send: string; ph: string; thinking: string; err: string; see: string; typeFirst: string }> = {
   en: {
     title: "Ask us", sub: "Automated helper. For anything urgent, call us.",
     confirm: "You have selected English.", menuQ: "What would you like to know about? Choose an option, or type your question.",
     main: "Main menu", change: "Change language", close: "Close", send: "Send",
     ph: "Type your question", thinking: "Looking it up…", err: "Sorry, something went wrong. Please call us.",
     see: "Open this page →", typeFirst: "Choose a language first",
+  },
+  hi: {
+    title: "पूछिए", sub: "स्वचालित सहायक। ज़रूरी हो तो फ़ोन करें।",
+    confirm: "आपने हिन्दी चुनी है।", menuQ: "आप किस बारे में जानना चाहते हैं? एक विकल्प चुनें, या अपना प्रश्न लिखें।",
+    main: "मुख्य मेन्यू", change: "भाषा बदलें", close: "बंद करें", send: "भेजें",
+    ph: "अपना प्रश्न लिखें", thinking: "खोज रहे हैं…", err: "माफ़ कीजिए, कुछ गड़बड़ हो गई। कृपया फ़ोन करें।",
+    see: "यह पेज खोलें →", typeFirst: "पहले भाषा चुनें",
   },
   bn: {
     title: "জিজ্ঞাসা করুন", sub: "স্বয়ংক্রিয় সহকারী। জরুরি হলে ফোন করুন।",
@@ -31,8 +38,10 @@ const S = {
   },
 };
 
-const HELLO = "Hello, and welcome to Whistle Blower Association.\nনমস্কার, হুইসেল ব্লোয়ার অ্যাসোসিয়েশনে আপনাকে স্বাগতম।";
-const PICK = "Please select your preferred language.\nআপনার পছন্দের ভাষা বেছে নিন।";
+const HINT: Record<"hint" | "aria" | "title" | "lbl", Record<Lang, string>> = {"hint": {"en": "Need help?", "bn": "সাহায্য লাগবে?", "hi": "मदद चाहिए?"}, "aria": {"en": "Help: open chat", "bn": "সাহায্য: চ্যাট খুলুন", "hi": "सहायता: चैट खोलें"}, "title": {"en": "Help", "bn": "সাহায্য", "hi": "सहायता"}, "lbl": {"en": "HELP", "bn": "সাহায্য", "hi": "सहायता"}};
+const HELLO = "Hello, and welcome to Whistle Blower Association.\nনমস্কার, হুইসেল ব্লোয়ার অ্যাসোসিয়েশনে আপনাকে স্বাগতম।\nनमस्ते, व्हिसल ब्लोअर एसोसिएशन में आपका स्वागत है।";
+const PICK = "Please select your preferred language.\nআপনার পছন্দের ভাষা বেছে নিন।\nकृपया अपनी पसंदीदा भाषा चुनें।";
+const HELLO_AT: Record<Lang, number> = { en: 0, bn: 1, hi: 2 };
 
 function Robot({ size = 32 }: { size?: number }) {
   return (
@@ -94,7 +103,7 @@ export default function AskMe({ lang: siteLang }: { lang: Lang }) {
   useEffect(() => {
     try {
       const h = JSON.parse(localStorage.getItem(HIST_KEY) || "null");
-      if (h && Array.isArray(h.msgs) && h.msgs.length) { skip.current = true; setMsgs(h.msgs); started.current = true; stamp.current = h.t || 0; if (h.cl === "en" || h.cl === "bn") setCl(h.cl); }
+      if (h && Array.isArray(h.msgs) && h.msgs.length) { skip.current = true; setMsgs(h.msgs); started.current = true; stamp.current = h.t || 0; if (isLang(h.cl)) setCl(h.cl); }
     } catch {}
     ready.current = true;
     const sync = async () => {
@@ -111,7 +120,7 @@ export default function AskMe({ lang: siteLang }: { lang: Lang }) {
       const t = r.data.updated_at ? Date.parse(r.data.updated_at) : 0;
       if (srv.length && t > stamp.current) {
         started.current = true; stamp.current = t; skip.current = true; setMsgs(srv);
-        if (r.data.lang === "en" || r.data.lang === "bn") { setCl(r.data.lang); try { localStorage.setItem(CHAT_KEY, r.data.lang); } catch {} }
+        if (isLang(r.data.lang)) { setCl(r.data.lang); try { localStorage.setItem(CHAT_KEY, r.data.lang); } catch {} }
       }
     };
     void sync();
@@ -137,7 +146,7 @@ export default function AskMe({ lang: siteLang }: { lang: Lang }) {
     return () => { b.style.position = prev.pos; b.style.top = prev.top; b.style.width = prev.w; h.style.overflow = prev.ov; window.scrollTo(0, y); };
   }, [open]);
 
-  const langBtns: Btn[] = [{ label: "English", act: "lang:en" }, { label: "বাংলা", act: "lang:bn" }];
+  const langBtns: Btn[] = langs.map((l) => ({ label: LANG_NAME[l], act: "lang:" + l }));
   const menuBtns = (l: Lang): Btn[] => [...MENU.map((m) => ({ label: m[l], act: "topic:" + m.id, ic: ICON[m.id] })), { label: S[l].change, act: "lang", ic: "🌐", cls: "alt" }];
 
   // First time the panel opens: hello, then ask for a language (unless the visitor already picked one on this device).
@@ -146,9 +155,9 @@ export default function AskMe({ lang: siteLang }: { lang: Lang }) {
     started.current = true;
     let saved: string | null = null;
     try { saved = localStorage.getItem(CHAT_KEY); } catch {}
-    if (saved === "en" || saved === "bn") {
+    if (saved && isLang(saved)) {
       setCl(saved);
-      setMsgs([{ role: "bot", text: HELLO.split("\n")[saved === "bn" ? 1 : 0] }, { role: "bot", text: S[saved].menuQ, btns: menuBtns(saved) }]);
+      setMsgs([{ role: "bot", text: HELLO.split("\n")[HELLO_AT[saved]] }, { role: "bot", text: S[saved].menuQ, btns: menuBtns(saved) }]);
     } else {
       setMsgs([{ role: "bot", text: HELLO }, { role: "bot", text: PICK, btns: langBtns, row: true }]);
     }
@@ -177,7 +186,7 @@ export default function AskMe({ lang: siteLang }: { lang: Lang }) {
   function chooseLang(l: Lang) {
     try { localStorage.setItem(CHAT_KEY, l); } catch {}
     setCl(l);
-    push({ role: "user", text: l === "bn" ? "বাংলা" : "English" }, { role: "bot", text: S[l].confirm }, { role: "bot", text: S[l].menuQ, btns: menuBtns(l) });
+    push({ role: "user", text: LANG_NAME[l] }, { role: "bot", text: S[l].confirm }, { role: "bot", text: S[l].menuQ, btns: menuBtns(l) });
   }
 
   async function reply(get: () => Promise<{ text: string; link?: string }>, l: Lang) {
@@ -214,12 +223,12 @@ export default function AskMe({ lang: siteLang }: { lang: Lang }) {
       <div className="ask-dock">
         {hint && (
           <button className="ask-hint" onClick={() => setOpen(true)}>
-            {siteLang === "bn" ? "সাহায্য লাগবে?" : "Need help?"}
+            {HINT.hint[siteLang]}
           </button>
         )}
-        <button className="ask-fab" onClick={() => setOpen(true)} aria-label={siteLang === "bn" ? "সাহায্য: চ্যাট খুলুন" : "Help: open chat"} title={siteLang === "bn" ? "সাহায্য" : "Help"}>
+        <button className="ask-fab" onClick={() => setOpen(true)} aria-label={HINT.aria[siteLang]} title={HINT.title[siteLang]}>
           <RobotBig />
-          <span className="lbl">{siteLang === "bn" ? "সাহায্য" : "HELP"}</span>
+          <span className="lbl">{HINT.lbl[siteLang]}</span>
         </button>
       </div>
     );

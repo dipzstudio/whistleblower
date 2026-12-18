@@ -13,7 +13,7 @@ export default async function Contact({ params }: P) {
     <FormPage
       kicker={t("Contact", "যোগাযোগ")}
       title={t("Write to us, or call.", "লিখুন, বা ফোন করুন।")}
-      lede={t("We answer in Bangla and English.", "আমরা বাংলা ও ইংরেজিতে উত্তর দিই।")}
+      lede={t("We answer in Bangla, Hindi and English.", "আমরা বাংলা, হিন্দি ও ইংরেজিতে উত্তর দিই।")}
       aside={
         <p>
           <a href={`tel:${PHONE.replace(/\s/g, "")}`}>{PHONE}</a><br />

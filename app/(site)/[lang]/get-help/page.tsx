@@ -7,18 +7,18 @@ import FormPage from "@/components/FormPage";
 export async function generateMetadata({ params }: P) { const { t } = await getLang(params); return { title: t("Get help", "সাহায্য চাই") }; }
 
 export default async function GetHelp({ params }: P) {
-  const { t } = await getLang(params);
+  const { t, lang } = await getLang(params);
   const x = f(t);
   return (
     <FormPage
       kicker={t("Get help", "সাহায্য চাই")}
       title={t("Tell us what is happening.", "কী হচ্ছে, আমাদের জানান।")}
-      lede={t("Shelter, treatment, food, schooling. Write in English or Bangla. A person, not a machine, will call you back.", "আশ্রয়, চিকিৎসা, খাবার, স্কুল। বাংলা বা ইংরেজিতে লিখুন। একজন মানুষ, যন্ত্র নয়, আপনাকে ফোন করবেন।")}
+      lede={t("Shelter, treatment, food, schooling. Write in English, Bangla or Hindi. A person, not a machine, will call you back.", "আশ্রয়, চিকিৎসা, খাবার, স্কুল। বাংলা, হিন্দি বা ইংরেজিতে লিখুন। একজন মানুষ, যন্ত্র নয়, আপনাকে ফোন করবেন।")}
       aside={
         <>
           <div className="warn">
             <b>{t("If a child is in danger right now,", "কোনো শিশু এখনই বিপদে থাকলে,")}</b>{" "}
-            {t(`call Childline 1098 or police 112 first, then us on ${PHONE}.`, `আগে চাইল্ডলাইন ১০৯৮ বা পুলিশ ১১২-এ ফোন করুন, তারপর আমাদের ${PHONE}-এ।`)}
+            {lang === "hi" ? `पहले चाइल्डलाइन 1098 या पुलिस 112 को फ़ोन करें, फिर हमें ${PHONE} पर।` : t(`call Childline 1098 or police 112 first, then us on ${PHONE}.`, `আগে চাইল্ডলাইন ১০৯৮ বা পুলিশ ১১২-এ ফোন করুন, তারপর আমাদের ${PHONE}-এ।`)}
           </div>
           <h3 style={{ marginTop: "2rem" }}>{t("What happens next", "এরপর কী হয়")}</h3>
           <ol className="steps">

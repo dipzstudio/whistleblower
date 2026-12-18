@@ -21,11 +21,13 @@ type Props = {
 
 const M = {
   en: { req: "Please fill this in", pick: "Please choose one", email: "Enter a valid email address", tel: "Enter a valid phone number", pw: "Use 8 or more characters", choose: "Choose…", sending: "Sending…", again: "Send another", thanks: "Thank you", opt: "(optional)" },
+  hi: { req: "कृपया इसे भरें", pick: "कृपया एक चुनें", email: "मान्य ईमेल पता लिखें", tel: "मान्य फ़ोन नंबर लिखें", pw: "8 या अधिक अक्षर लिखें", choose: "चुनें…", sending: "भेजा जा रहा है…", again: "एक और भेजें", thanks: "धन्यवाद", opt: "(वैकल्पिक)" },
   bn: { req: "এটি পূরণ করুন", pick: "একটি বেছে নিন", email: "সঠিক ইমেল ঠিকানা লিখুন", tel: "সঠিক ফোন নম্বর লিখুন", pw: "৮ বা তার বেশি অক্ষর দিন", choose: "বেছে নিন…", sending: "পাঠানো হচ্ছে…", again: "আরেকটি পাঠান", thanks: "ধন্যবাদ", opt: "(ঐচ্ছিক)" },
 };
 
 export default function Form({ endpoint, extra, wrapData = true, fields, submit, ok, err, errors, redirect, demo }: Props) {
-  const lang = (usePathname() || "").startsWith("/bn") ? "bn" : "en";
+  const path = usePathname() || "";
+  const lang = path.startsWith("/bn") ? "bn" : path.startsWith("/hi") ? "hi" : "en";
   const m = M[lang];
   const [state, setState] = useState<"idle" | "busy" | "ok" | "err">("idle");
   const [msg, setMsg] = useState("");

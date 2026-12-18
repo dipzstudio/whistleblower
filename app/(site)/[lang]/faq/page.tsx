@@ -29,7 +29,7 @@ export default async function Faq({ params }: P) {
     ] },
     { h: t("This website", "এই ওয়েবসাইট"), qa: [
       [t("Who sees the details I send?", "আমার পাঠানো তথ্য কে দেখে?"), t("Only the team members who need them to help you. We do not sell or share them.", "শুধু যে দলের সদস্যদের আপনাকে সাহায্য করতে দরকার। আমরা বিক্রি বা অন্যকে দিই না।")],
-      [t("What is the little robot at the bottom right?", "নিচে ডানদিকের ছোট রোবটটি কী?"), t("An automated helper that answers from this website’s information, in English or Bangla. It can be wrong, so for anything important please call us.", "একটি স্বয়ংক্রিয় সহকারী, যে এই ওয়েবসাইটের তথ্য থেকে বাংলা বা ইংরেজিতে উত্তর দেয়। ভুল হতে পারে, তাই গুরুত্বপূর্ণ বিষয়ে ফোন করুন।")],
+      [t("What is the little robot at the bottom right?", "নিচে ডানদিকের ছোট রোবটটি কী?"), t("An automated helper that answers from this website’s information, in English, Bangla or Hindi. It can be wrong, so for anything important please call us.", "একটি স্বয়ংক্রিয় সহকারী, যে এই ওয়েবসাইটের তথ্য থেকে বাংলা, হিন্দি বা ইংরেজিতে উত্তর দেয়। ভুল হতে পারে, তাই গুরুত্বপূর্ণ বিষয়ে ফোন করুন।")],
     ] },
   ];
   return (

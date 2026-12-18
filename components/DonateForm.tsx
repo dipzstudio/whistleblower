@@ -1,11 +1,12 @@
 "use client";
+import { tr } from "@/lib/i18n";
 import { useEffect, useState } from "react";
 import { api, getToken } from "@/lib/api";
 import Select from "./Select";
 import type { Lang } from "@/lib/i18n";
 
 export default function DonateForm({ lang }: { lang: Lang }) {
-  const t = (en: string, bn: string) => (lang === "bn" ? bn : en);
+  const t = (en: string, bn: string) => tr(lang, en, bn);
   const [signedIn, setSignedIn] = useState(false);
   const [amount, setAmount] = useState("1500");
   const [custom, setCustom] = useState("");

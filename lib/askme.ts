@@ -6,20 +6,22 @@ import { PHONE, EMAIL, type Lang } from "./i18n";
 
 const DANGER = /(abus|beat|hit(ting)?|hurt|rape|traffick|kidnap|danger|emergency|suicide|kill|violence|নির্যাতন|মারধর|মারছে|ধর্ষণ|পাচার|অপহরণ|বিপদ|জরুরি|আত্মহত্যা|হিংসা)/i;
 
-const NOTE = {
+const NOTE: Record<Lang, string> = {
   en: `If a child is in danger right now, call Childline 1098 or the police on 112 first. You can also call us on ${PHONE}.`,
   bn: `কোনো শিশু এখনই বিপদে থাকলে আগে চাইল্ডলাইন ১০৯৮ বা পুলিশ ১১২-এ ফোন করুন। আমাদেরও ফোন করতে পারেন: ${PHONE}।`,
+  hi: `अगर कोई बच्चा अभी खतरे में है, तो पहले चाइल्डलाइन 1098 या पुलिस 112 पर फ़ोन करें। आप हमें भी फ़ोन कर सकते हैं: ${PHONE}।`,
 };
 
 export type Answer = { text: string; link?: string };
 
 // Shown when a question is not about the association. The association can replace it from the admin portal
-// (site_settings key "chat_fallback" = {"en": "...", "bn": "..."}); until then this built-in text is used.
-const FALLBACK = {
+// (site_settings key "chat_fallback" = {"en": "...", "bn": "...", "hi": "..."}); until then this built-in text is used.
+const FALLBACK: Record<Lang, string> = {
   en: `Sorry, we do not have an answer to that at the moment. You are welcome to contact us and we will gladly help:\nPhone: ${PHONE}\nEmail: ${EMAIL}`,
   bn: `দুঃখিত, এই মুহূর্তে এ বিষয়ে আমাদের কাছে উত্তর নেই। অনুগ্রহ করে আমাদের সঙ্গে যোগাযোগ করুন, আমরা খুশি হয়ে সাহায্য করব:\nফোন: ${PHONE}\nইমেল: ${EMAIL}`,
+  hi: `माफ़ कीजिए, इस समय हमारे पास इसका उत्तर नहीं है। आप हमसे संपर्क कर सकते हैं, हमें खुशी से मदद करेंगे:\nफ़ोन: ${PHONE}\nईमेल: ${EMAIL}`,
 };
-let custom: { en?: string; bn?: string } | null | undefined;
+let custom: Partial<Record<Lang, string>> | null | undefined;
 async function fallbackText(l: Lang): Promise<string> {
   if (custom === undefined) {
     const r = await api("/api/settings");
@@ -32,14 +34,14 @@ async function fallbackText(l: Lang): Promise<string> {
 
 export function topicAnswer(id: string, chatLang: Lang, siteLang: Lang): Answer {
   const c = KB.find((k) => k.id === id);
-  if (!c) return { text: chatLang === "bn" ? `এ বিষয়ে তথ্য নেই। ফোন করুন: ${PHONE}।` : `No information on that. Please call us on ${PHONE}.` };
+  if (!c) return { text: chatLang === "bn" ? `এ বিষয়ে তথ্য নেই। ফোন করুন: ${PHONE}।` : chatLang === "hi" ? `इस बारे में जानकारी नहीं है। कृपया फ़ोन करें: ${PHONE}।` : `No information on that. Please call us on ${PHONE}.` };
   return { text: c[chatLang], link: `/${siteLang}${c.url}` };
 }
 
 export async function freeAnswer(q: string, history: { role: string; content: string }[], chatLang: Lang, siteLang: Lang): Promise<Answer> {
   const lastUser = history.filter((m) => m.role === "user").slice(-1)[0]?.content ?? "";
   // Relevance is judged on the question itself (a keyword of ours must appear), not on earlier menu choices.
-  const intro = /who\s+(are|is)\s+(you|this|whistle)|about\s+(you|yourself)|তোমরা কারা|আপনারা কারা/i.test(q);
+  const intro = /who\s+(are|is)\s+(you|this|whistle)|about\s+(you|yourself)|তোমরা কারা|আপনারা কারা|आप कौन हैं|आप लोग कौन|आपके बारे में/i.test(q);
   const onTopic = intro || retrieve(q, 1, 2).length > 0;
   const chunks = onTopic ? (retrieve(q + " " + lastUser, 3).length ? retrieve(q + " " + lastUser, 3) : KB.filter((c) => c.id === "about")) : [];
   const urgent = DANGER.test(q);

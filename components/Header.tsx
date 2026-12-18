@@ -1,8 +1,8 @@
 "use client";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
-import { ui, ORG, type Lang } from "@/lib/i18n";
+import { useEffect, useRef, useState } from "react";
+import { ui, ORG, langs, isLang, tr, LANG_NAME, type Lang } from "@/lib/i18n";
 import { getToken } from "@/lib/api";
 
 const KEY = "wba_lang";
@@ -24,6 +24,17 @@ export default function Header({ lang }: { lang: Lang }) {
   const router = useRouter();
   const [sel, setSel] = useState<Lang>(lang);
   useEffect(() => setSel(lang), [lang]);
+  const [menu, setMenu] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  // The language list closes on a click or tap outside it, on Escape, and when a language is chosen.
+  useEffect(() => {
+    if (!menu) return;
+    const away = (e: Event) => { if (!box.current?.contains(e.target as Node)) setMenu(false); };
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && setMenu(false);
+    document.addEventListener("pointerdown", away);
+    document.addEventListener("keydown", esc);
+    return () => { document.removeEventListener("pointerdown", away); document.removeEventListener("keydown", esc); };
+  }, [menu]);
   useEffect(() => {
     const sync = () => setSignedIn(!!getToken());
     sync();
@@ -31,27 +42,26 @@ export default function Header({ lang }: { lang: Lang }) {
     window.addEventListener("storage", sync);
     return () => { window.removeEventListener("wba-auth", sync); window.removeEventListener("storage", sync); };
   }, []);
-  const rest = (path.replace(/^\/(en|bn)/, "") || "").replace(/\/$/, "");
+  const rest = (path.replace(/^\/(en|bn|hi)/, "") || "").replace(/\/$/, "");
   const L = (p: string) => `/${lang}${p}`;
   const cur = (p: string) => (p === "" ? (rest === "" ? "page" : undefined) : rest === p || rest.startsWith(p + "/") ? "page" : undefined);
   const n = ui.nav;
-  const label = lang === "bn" ? "ভাষা" : "Language";
+  const label = tr(lang, "Language", "ভাষা").replace("Language", lang === "hi" ? "भाषा" : "Language");
 
   // Remember the visitor's choice on this device (and for the server, through a cookie).
   // If they chose a language before and land on a page in the other one, take them to their own.
   useEffect(() => {
     let saved: string | null = null;
     try { saved = localStorage.getItem(KEY); } catch {}
-    if ((saved === "en" || saved === "bn") && saved !== lang) {
+    if (saved && isLang(saved) && saved !== lang) {
       document.cookie = `wba_lang=${saved}; path=/; max-age=31536000; samesite=lax`;
       window.location.replace(`/${saved}${rest}${window.location.search}${window.location.hash}`);
     }
   }, []); // eslint-disable-line
 
-  const other: Lang = lang === "en" ? "bn" : "en";
   const to = (l: Lang) => `/${l}${rest}/`;
-  // Warm up the other language's page so the switch feels instant.
-  useEffect(() => { try { router.prefetch(to(other)); } catch {} }, [path]); // eslint-disable-line
+  // Warm up the other languages' pages so the switch feels instant.
+  useEffect(() => { for (const l of langs) if (l !== lang) { try { router.prefetch(to(l)); } catch {} } }, [path]); // eslint-disable-line
 
   function choose(l: Lang) {
     setSel(l); // the thumb slides at once, before the page changes
@@ -68,7 +78,7 @@ export default function Header({ lang }: { lang: Lang }) {
     return () => { window.removeEventListener("keydown", k); document.body.classList.remove("locked"); };
   }, [open]);
 
-  const t = (en: string, bn: string) => (lang === "bn" ? bn : en);
+  const t = (en: string, bn: string) => tr(lang, en, bn);
 
   return (
     <>
@@ -103,13 +113,24 @@ export default function Header({ lang }: { lang: Lang }) {
           </nav>
 
           <div className="right">
-            <div className="langbox" role="group" aria-label={label}>
-              <svg className="globe" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c3 3.500 3 14.500 0 18M12 3c-3 3.500-3 14.500 0 18" /></svg>
-              <div className="seg" data-sel={sel}>
-                <span className="thumb" aria-hidden="true" />
-                <button type="button" lang="en" aria-pressed={sel === "en"} title="English" aria-label="English" onClick={() => choose("en")}>E</button>
-                <button type="button" lang="bn" aria-pressed={sel === "bn"} title="বাংলা" aria-label="বাংলা" onClick={() => choose("bn")}>অ</button>
-              </div>
+            <div className="lang" ref={box}>
+              <button type="button" className="lang-btn" aria-haspopup="listbox" aria-expanded={menu} aria-label={label} onClick={() => setMenu((v) => !v)}>
+                <svg className="globe" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c3 3.500 3 14.500 0 18M12 3c-3 3.500-3 14.500 0 18" /></svg>
+                <span className="lang-cur" lang={sel}>{LANG_NAME[sel]}</span>
+                <svg className="chev" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2.500 4.500 6 8l3.500-3.500" /></svg>
+              </button>
+              {menu && (
+                <ul className="lang-menu" role="listbox" aria-label={label}>
+                  {langs.map((l) => (
+                    <li key={l} role="presentation">
+                      <button type="button" role="option" lang={l} aria-selected={l === sel} className={l === sel ? "on" : undefined} onClick={() => { setMenu(false); choose(l); }}>
+                        <span>{LANG_NAME[l]}</span>
+                        {l === sel && <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2.200" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 8.500 6.500 12 13 4.500" /></svg>}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
             <Link href={L("/donate")} className="btn donate top-donate">{n.donate[lang]}</Link>
             <button className="menu-toggle" aria-expanded={open} aria-controls="nav" aria-label={n.menu[lang]} onClick={() => setOpen(true)}>

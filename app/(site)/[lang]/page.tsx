@@ -17,7 +17,7 @@ export default async function Home({ params }: P) {
 
   const facts: [string, string][] = [
     [t("Free", "বিনামূল্যে"), t("Asking for help never costs anything", "সাহায্য চাইতে কোনো খরচ নেই")],
-    [t("English + বাংলা", "বাংলা + English"), t("Every page and the chat, in both", "প্রতিটি পাতা ও চ্যাট, দুই ভাষাতেই")],
+    [t("English · বাংলা · हिन्दी", "বাংলা · English · हिन्दी"), t("Every page and the chat, in all three", "প্রতিটি পাতা ও চ্যাট, তিন ভাষাতেই")],
     [t("Receipt", "রসিদ"), t("Given for every donation", "প্রতিটি দানের জন্য")],
     [t("1098", "১০৯৮"), t("Childline, free, 24 hours", "চাইল্ডলাইন, বিনামূল্যে, ২৪ ঘণ্টা")],
   ];
@@ -152,7 +152,7 @@ export default async function Home({ params }: P) {
         <div className="wrap">
           <div>
             <h2>{t("Not sure where to begin?", "কোথা থেকে শুরু করবেন বুঝতে পারছেন না?")}</h2>
-            <p>{t("Tap HELP at the bottom right of any page. The helper answers in English or Bangla. Or call us.", "যেকোনো পাতার নিচে ডানদিকের ‘সাহায্য’ বোতাম চাপুন। সহকারী বাংলা বা ইংরেজিতে উত্তর দেবে। অথবা ফোন করুন।")}</p>
+            <p>{t("Tap HELP at the bottom right of any page. The helper answers in English, Bangla or Hindi. Or call us.", "যেকোনো পাতার নিচে ডানদিকের ‘সাহায্য’ বোতাম চাপুন। সহকারী বাংলা, হিন্দি বা ইংরেজিতে উত্তর দেবে। অথবা ফোন করুন।")}</p>
           </div>
           <p className="cta" style={{ margin: 0 }}>
             <Link className="btn big light" href={L("/contact")}>{t("Call or write to us", "ফোন করুন বা লিখুন")}</Link>
