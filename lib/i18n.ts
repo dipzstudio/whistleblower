@@ -11,6 +11,7 @@ export const ORG: Pair = { en: "Whistle Blower Association", bn: "হুইস�
 export const ui = {
   skip: { en: "Skip to content", bn: "মূল অংশে যান" },
   nav: {
+    home: { en: "Home", bn: "হোম" },
     work: { en: "What we do", bn: "আমাদের কাজ" },
     help: { en: "Get help", bn: "সাহায্য চাই" },
     adopt: { en: "Adoption", bn: "দত্তক" },
@@ -24,6 +25,8 @@ export const ui = {
   },
   foot: {
     find: { en: "Find our office", bn: "আমাদের অফিস" },
+    help: { en: "Need help?", bn: "সাহায্য চান?" },
+    childline: { en: "A child in danger? Childline 1098", bn: "শিশু বিপদে? চাইল্ডলাইন ১০৯৮" },
     more: { en: "Also", bn: "আরও" },
     festival: { en: "Festival giving drives", bn: "উৎসবে দান কর্মসূচি" },
     volunteer: { en: "Volunteer", bn: "স্বেচ্ছাসেবক হন" },

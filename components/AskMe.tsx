@@ -45,6 +45,25 @@ function Robot({ size = 32 }: { size?: number }) {
   );
 }
 
+function RobotBig() {
+  return (
+    <svg className="robot" width="58" height="58" viewBox="0 0 56 56" fill="none" aria-hidden="true">
+      <path d="M28 10V5" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" />
+      <circle className="ant" cx="28" cy="4.2" r="3.4" fill="#f6c667" />
+      <rect x="3" y="22" width="6" height="11" rx="3" fill="#bfe0d8" />
+      <rect x="47" y="22" width="6" height="11" rx="3" fill="#bfe0d8" />
+      <rect x="8" y="10" width="40" height="33" rx="14" fill="#fff" />
+      <rect x="13" y="16" width="30" height="21" rx="10" fill="#276a66" />
+      <circle className="eye" cx="22" cy="25.500" r="3.400" fill="#fff" />
+      <circle className="eye" cx="34" cy="25.500" r="3.400" fill="#fff" />
+      <path d="M23 31.500c3 2.400 7 2.400 10 0" stroke="#fff" strokeWidth="2.200" strokeLinecap="round" />
+      <circle cx="17.500" cy="31" r="2.200" fill="#f6a58a" opacity=".8" />
+      <circle cx="38.500" cy="31" r="2.200" fill="#f6a58a" opacity=".8" />
+      <rect x="17" y="45" width="22" height="7" rx="3.500" fill="#fff" opacity=".92" />
+    </svg>
+  );
+}
+
 export default function AskMe({ lang: siteLang }: { lang: Lang }) {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -52,6 +71,7 @@ export default function AskMe({ lang: siteLang }: { lang: Lang }) {
   const [cl, setCl] = useState<Lang | null>(null);
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const started = useRef(false);
+  const [hint, setHint] = useState(false);
   const log = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const s = S[cl ?? siteLang];
@@ -72,6 +92,16 @@ export default function AskMe({ lang: siteLang }: { lang: Lang }) {
       setMsgs([{ role: "bot", text: HELLO }, { role: "bot", text: PICK, btns: langBtns, row: true }]);
     }
   }, [open]); // eslint-disable-line
+  // A small "Need help?" bubble, once per visit, a few seconds after the page loads.
+  useEffect(() => {
+    let seen = false;
+    try { seen = sessionStorage.getItem("wba_hint") === "1"; } catch {}
+    if (seen) return;
+    const a = setTimeout(() => { setHint(true); try { sessionStorage.setItem("wba_hint", "1"); } catch {} }, 3500);
+    const b = setTimeout(() => setHint(false), 12000);
+    return () => { clearTimeout(a); clearTimeout(b); };
+  }, []);
+  useEffect(() => { if (open) setHint(false); }, [open]);
   useEffect(() => { log.current?.scrollTo({ top: log.current.scrollHeight, behavior: "smooth" }); }, [msgs, busy]);
   useEffect(() => { if (open && cl) input.current?.focus(); }, [open, cl]);
   useEffect(() => {
@@ -119,10 +149,17 @@ export default function AskMe({ lang: siteLang }: { lang: Lang }) {
 
   if (!open)
     return (
-      <button className="ask-fab" onClick={() => setOpen(true)} aria-label={siteLang === "bn" ? "সাহায্য: চ্যাট খুলুন" : "Help: open chat"} title={siteLang === "bn" ? "সাহায্য" : "Help"}>
-        <Robot size={30} />
-        <span className="lbl">{siteLang === "bn" ? "সাহায্য" : "HELP"}</span>
-      </button>
+      <div className="ask-dock">
+        {hint && (
+          <button className="ask-hint" onClick={() => setOpen(true)}>
+            {siteLang === "bn" ? "সাহায্য লাগবে?" : "Need help?"}
+          </button>
+        )}
+        <button className="ask-fab" onClick={() => setOpen(true)} aria-label={siteLang === "bn" ? "সাহায্য: চ্যাট খুলুন" : "Help: open chat"} title={siteLang === "bn" ? "সাহায্য" : "Help"}>
+          <RobotBig />
+          <span className="lbl">{siteLang === "bn" ? "সাহায্য" : "HELP"}</span>
+        </button>
+      </div>
     );
 
   return (
