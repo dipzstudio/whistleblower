@@ -86,9 +86,9 @@ export const KB: Chunk[] = [
 ];
 
 const tok = (s: string) => (s.toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu) ?? []).filter((w) => w.length > 1);
-const STOP = new Set("the and for how what does do can you your are is to of in on a an i we me my it with about this that need want get please tell".split(" "));
+const STOP = new Set("who when why which won was were has have had been will would the and for how what does do can you your are is to of in on a an i we me my it with about this that need want get please tell".split(" "));
 
-export function retrieve(q: string, n = 3): Chunk[] {
+export function retrieve(q: string, n = 3, min = 1): Chunk[] {
   const qt = new Set(tok(q).filter((w) => !STOP.has(w)));
   if (!qt.size) return [];
   return KB.map((c) => {
@@ -105,7 +105,7 @@ export function retrieve(q: string, n = 3): Chunk[] {
     }
     return { c, s };
   })
-    .filter((x) => x.s > 0)
+    .filter((x) => x.s >= min)
     .sort((a, b) => b.s - a.s)
     .slice(0, n)
     .map((x) => x.c);

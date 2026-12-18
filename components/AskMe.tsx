@@ -3,9 +3,12 @@ import { useEffect, useRef, useState } from "react";
 import { MENU } from "@/lib/menu";
 import type { Lang } from "@/lib/i18n";
 import { topicAnswer, freeAnswer } from "@/lib/askme";
+import { api, getToken } from "@/lib/api";
 
 // The chat has its own language, chosen inside the chat. It does not follow the site's Language box.
 const CHAT_KEY = "wba_chat_lang";
+const HIST_KEY = "wba_chat_hist"; // this device's copy of the conversation (signed-in members also get a copy in the database)
+const MAX_MSGS = 30;
 
 type Btn = { label: string; act: string; cls?: string; ic?: string };
 const ICON: Record<string, string> = { about: "💚", work: "🏠", gethelp: "🆘", adopt: "👪", donate: "🎁", fundraise: "🤝", festival: "🪔", volunteer: "🙌", account: "👤", trust: "📄", contact: "📞" };
@@ -75,6 +78,64 @@ export default function AskMe({ lang: siteLang }: { lang: Lang }) {
   const log = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const s = S[cl ?? siteLang];
+  const ready = useRef(false);   // the saved conversation has been loaded
+  const stamp = useRef(0);       // when the conversation last changed
+  const wasIn = useRef(false);   // was a member signed in
+  const skip = useRef(false);    // the next change came from loading a saved copy, not from the visitor
+
+  const slim = (m: Msg[]) => {
+    let out = m.slice(-MAX_MSGS).map((x) => ({ ...x, text: x.text.slice(0, 1200) }));
+    while (out.length > 2 && JSON.stringify(out).length > 17000) out = out.slice(1);
+    return out;
+  };
+  const toServer = (m: Msg[], l: Lang | null) => { if (getToken()) void api("/api/chat/history", { messages: slim(m), lang: l }); };
+
+  // Load this device's saved conversation, then (if signed in) the member's saved one, newest wins.
+  useEffect(() => {
+    try {
+      const h = JSON.parse(localStorage.getItem(HIST_KEY) || "null");
+      if (h && Array.isArray(h.msgs) && h.msgs.length) { skip.current = true; setMsgs(h.msgs); started.current = true; stamp.current = h.t || 0; if (h.cl === "en" || h.cl === "bn") setCl(h.cl); }
+    } catch {}
+    ready.current = true;
+    const sync = async () => {
+      const signed = !!getToken();
+      if (wasIn.current && !signed) { // signed out: do not leave a member's conversation on a shared device
+        try { localStorage.removeItem(HIST_KEY); localStorage.removeItem(CHAT_KEY); } catch {}
+        started.current = false; stamp.current = 0; setMsgs([]); setCl(null);
+      }
+      wasIn.current = signed;
+      if (!signed) return;
+      const r = await api("/api/chat/history");
+      if (!r.ok) return;
+      const srv: Msg[] = Array.isArray(r.data.messages) ? r.data.messages : [];
+      const t = r.data.updated_at ? Date.parse(r.data.updated_at) : 0;
+      if (srv.length && t > stamp.current) {
+        started.current = true; stamp.current = t; skip.current = true; setMsgs(srv);
+        if (r.data.lang === "en" || r.data.lang === "bn") { setCl(r.data.lang); try { localStorage.setItem(CHAT_KEY, r.data.lang); } catch {} }
+      }
+    };
+    void sync();
+    window.addEventListener("wba-auth", sync);
+    return () => window.removeEventListener("wba-auth", sync);
+  }, []);
+  useEffect(() => {
+    if (!ready.current || !msgs.length) return;
+    if (skip.current) { skip.current = false; return; }
+    const m = slim(msgs);
+    stamp.current = Date.now();
+    try { localStorage.setItem(HIST_KEY, JSON.stringify({ msgs: m, cl, t: stamp.current })); } catch {}
+    const id = setTimeout(() => toServer(m, cl), 1500);
+    return () => clearTimeout(id);
+  }, [msgs, cl]); // eslint-disable-line
+
+  // On a phone the chat is a full-width sheet: freeze the page behind it so only the chat scrolls.
+  useEffect(() => {
+    if (!open || !window.matchMedia("(max-width: 600px)").matches) return;
+    const y = window.scrollY, b = document.body, h = document.documentElement;
+    const prev = { pos: b.style.position, top: b.style.top, w: b.style.width, ov: h.style.overflow };
+    b.style.position = "fixed"; b.style.top = `-${y}px`; b.style.width = "100%"; h.style.overflow = "hidden";
+    return () => { b.style.position = prev.pos; b.style.top = prev.top; b.style.width = prev.w; h.style.overflow = prev.ov; window.scrollTo(0, y); };
+  }, [open]);
 
   const langBtns: Btn[] = [{ label: "English", act: "lang:en" }, { label: "বাংলা", act: "lang:bn" }];
   const menuBtns = (l: Lang): Btn[] => [...MENU.map((m) => ({ label: m[l], act: "topic:" + m.id, ic: ICON[m.id] })), { label: S[l].change, act: "lang", ic: "🌐", cls: "alt" }];
@@ -103,6 +164,7 @@ export default function AskMe({ lang: siteLang }: { lang: Lang }) {
   }, []);
   useEffect(() => { if (open) setHint(false); }, [open]);
   useEffect(() => { log.current?.scrollTo({ top: log.current.scrollHeight, behavior: "smooth" }); }, [msgs, busy]);
+  useEffect(() => { if (open) requestAnimationFrame(() => log.current?.scrollTo({ top: log.current.scrollHeight })); }, [open]);
   useEffect(() => { if (open && cl) input.current?.focus(); }, [open, cl]);
   useEffect(() => {
     const k = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);

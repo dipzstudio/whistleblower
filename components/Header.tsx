@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ui, ORG, type Lang } from "@/lib/i18n";
 import { getToken } from "@/lib/api";
@@ -21,6 +21,9 @@ export default function Header({ lang }: { lang: Lang }) {
   const path = usePathname() || `/${lang}`;
   const [open, setOpen] = useState(false);
   const [signedIn, setSignedIn] = useState(false);
+  const router = useRouter();
+  const [sel, setSel] = useState<Lang>(lang);
+  useEffect(() => setSel(lang), [lang]);
   useEffect(() => {
     const sync = () => setSignedIn(!!getToken());
     sync();
@@ -45,10 +48,16 @@ export default function Header({ lang }: { lang: Lang }) {
     }
   }, []); // eslint-disable-line
 
+  const other: Lang = lang === "en" ? "bn" : "en";
+  const to = (l: Lang) => `/${l}${rest}/`;
+  // Warm up the other language's page so the switch feels instant.
+  useEffect(() => { try { router.prefetch(to(other)); } catch {} }, [path]); // eslint-disable-line
+
   function choose(l: Lang) {
+    setSel(l); // the thumb slides at once, before the page changes
     try { localStorage.setItem(KEY, l); } catch {}
     document.cookie = `wba_lang=${l}; path=/; max-age=31536000; samesite=lax`;
-    if (l !== lang) window.location.href = `/${l}${rest}${window.location.search}${window.location.hash}`;
+    if (l !== lang) router.push(`${to(l)}${window.location.search}${window.location.hash}`, { scroll: false });
   }
 
   // Slide-in menu: lock page scroll behind it, close with Escape.
@@ -96,8 +105,11 @@ export default function Header({ lang }: { lang: Lang }) {
           <div className="right">
             <div className="langbox" role="group" aria-label={label}>
               <svg className="globe" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c3 3.500 3 14.500 0 18M12 3c-3 3.500-3 14.500 0 18" /></svg>
-              <button type="button" lang="en" aria-pressed={lang === "en"} title="English" aria-label="English" onClick={() => choose("en")}>E</button>
-              <button type="button" lang="bn" aria-pressed={lang === "bn"} title="বাংলা" aria-label="বাংলা" onClick={() => choose("bn")}>অ</button>
+              <div className="seg" data-sel={sel}>
+                <span className="thumb" aria-hidden="true" />
+                <button type="button" lang="en" aria-pressed={sel === "en"} title="English" aria-label="English" onClick={() => choose("en")}>E</button>
+                <button type="button" lang="bn" aria-pressed={sel === "bn"} title="বাংলা" aria-label="বাংলা" onClick={() => choose("bn")}>অ</button>
+              </div>
             </div>
             <Link href={L("/donate")} className="btn donate top-donate">{n.donate[lang]}</Link>
             <button className="menu-toggle" aria-expanded={open} aria-controls="nav" aria-label={n.menu[lang]} onClick={() => setOpen(true)}>

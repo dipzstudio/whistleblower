@@ -23,16 +23,39 @@ import AskMe from "@/components/AskMe";
 export const dynamicParams = false;
 export const generateStaticParams = () => langs.map((lang) => ({ lang }));
 
+const SITE = "https://whistleblower.pages.dev";
+
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const { lang } = await params;
   if (!isLang(lang)) return {};
+  const bn = lang === "bn";
+  // Short, friendly text that shows up when the link is shared on WhatsApp, Facebook, X, Instagram, Telegram and so on.
+  const share = bn
+    ? "প্রতিটি শিশুর নিরাপদ বেড়ে ওঠার জায়গা চাই। আশ্রয়, স্বাস্থ্য, খাবার ও শিক্ষা। পাশে থাকুন।"
+    : "Every child deserves a safe place to grow. Shelter, health, food and schooling. Stand with us.";
+  const desc = bn
+    ? "শিশুদের আশ্রয়, স্বাস্থ্য, শিক্ষা, আইনি দত্তক ও অভাবী মানুষের পাশে দাঁড়ানোর সংস্থা।"
+    : "Shelter, healthcare, food and education for children, legal adoption support, and help for people in need in West Bengal.";
+  const img = `/og-${lang}.png`;
   return {
+    metadataBase: new URL(SITE),
     title: { default: ORG[lang], template: `%s · ${ORG[lang]}` },
-    description:
-      lang === "bn"
-        ? "শিশুদের আশ্রয়, স্বাস্থ্য, শিক্ষা, আইনি দত্তক ও অভাবী মানুষের পাশে দাঁড়ানোর সংস্থা।"
-        : "Shelter, healthcare, food and education for children, legal adoption support, and help for people in need in West Bengal.",
-    alternates: { languages: { en: "/en/", bn: "/bn/" } },
+    description: desc,
+    applicationName: ORG[lang],
+    alternates: { canonical: `/${lang}/`, languages: { en: "/en/", bn: "/bn/" } },
+    icons: { icon: "/favicon.svg", apple: "/apple-touch-icon.png" },
+    openGraph: {
+      type: "website",
+      siteName: ORG[lang],
+      title: ORG[lang],
+      description: share,
+      url: `/${lang}/`,
+      locale: bn ? "bn_IN" : "en_IN",
+      alternateLocale: bn ? ["en_IN"] : ["bn_IN"],
+      images: [{ url: img, width: 1200, height: 630, alt: bn ? "হাসিমুখ শিশুরা ও যত্নকর্মীরা, আশ্রয়ের সামনে" : "Children and caregivers outside the shelter" }],
+    },
+    twitter: { card: "summary_large_image", title: ORG[lang], description: share, images: [img] },
+    other: { "theme-color": "#2f7d78" },
   };
 }
 

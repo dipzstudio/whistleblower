@@ -32,6 +32,7 @@ export default function Footer({ lang }: { lang: Lang }) {
         <div className="f-map">
           <h3>{f.find[lang]}</h3>
           <OfficeMap lang={lang} />
+          <p className="f-copy">© {new Date().getFullYear()} {ORG[lang]}</p>
         </div>
 
         <div className="f-brand">
@@ -48,14 +49,7 @@ export default function Footer({ lang }: { lang: Lang }) {
           <ul>
             {links.map(([href, label]) => (<li key={href}><Link href={href}>{label}</Link></li>))}
           </ul>
-          <Link className="btn donate f-donate" href={L("/donate")}>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-8-5.200-8-11.200A4.800 4.800 0 0 1 12 7a4.800 4.800 0 0 1 8 3.800C20 15.800 12 21 12 21z" /></svg>
-            {n.donate[lang]}
-          </Link>
         </nav>
-      </div>
-      <div className="wrap f-bot">
-        <span>© {new Date().getFullYear()} {ORG[lang]}</span>
       </div>
     </footer>
   );

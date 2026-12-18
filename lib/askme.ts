@@ -2,7 +2,7 @@
 // Free-text questions are sent, with the most relevant passages, to the Worker, which asks an OpenRouter model.
 import { KB, retrieve } from "./kb";
 import { api } from "./api";
-import { PHONE, type Lang } from "./i18n";
+import { PHONE, EMAIL, type Lang } from "./i18n";
 
 const DANGER = /(abus|beat|hit(ting)?|hurt|rape|traffick|kidnap|danger|emergency|suicide|kill|violence|নির্যাতন|মারধর|মারছে|ধর্ষণ|পাচার|অপহরণ|বিপদ|জরুরি|আত্মহত্যা|হিংসা)/i;
 
@@ -13,6 +13,23 @@ const NOTE = {
 
 export type Answer = { text: string; link?: string };
 
+// Shown when a question is not about the association. The association can replace it from the admin portal
+// (site_settings key "chat_fallback" = {"en": "...", "bn": "..."}); until then this built-in text is used.
+const FALLBACK = {
+  en: `Sorry, we do not have an answer to that at the moment. You are welcome to contact us and we will gladly help:\nPhone: ${PHONE}\nEmail: ${EMAIL}`,
+  bn: `দুঃখিত, এই মুহূর্তে এ বিষয়ে আমাদের কাছে উত্তর নেই। অনুগ্রহ করে আমাদের সঙ্গে যোগাযোগ করুন, আমরা খুশি হয়ে সাহায্য করব:\nফোন: ${PHONE}\nইমেল: ${EMAIL}`,
+};
+let custom: { en?: string; bn?: string } | null | undefined;
+async function fallbackText(l: Lang): Promise<string> {
+  if (custom === undefined) {
+    const r = await api("/api/settings");
+    const v = r.ok ? r.data.chat_fallback : null;
+    custom = v && typeof v === "object" ? v : null;
+  }
+  const t = custom?.[l];
+  return typeof t === "string" && t.trim() ? t.trim() : FALLBACK[l];
+}
+
 export function topicAnswer(id: string, chatLang: Lang, siteLang: Lang): Answer {
   const c = KB.find((k) => k.id === id);
   if (!c) return { text: chatLang === "bn" ? `এ বিষয়ে তথ্য নেই। ফোন করুন: ${PHONE}।` : `No information on that. Please call us on ${PHONE}.` };
@@ -21,16 +38,23 @@ export function topicAnswer(id: string, chatLang: Lang, siteLang: Lang): Answer 
 
 export async function freeAnswer(q: string, history: { role: string; content: string }[], chatLang: Lang, siteLang: Lang): Promise<Answer> {
   const lastUser = history.filter((m) => m.role === "user").slice(-1)[0]?.content ?? "";
-  const chunks = retrieve(q + " " + lastUser, 3);
+  // Relevance is judged on the question itself (a keyword of ours must appear), not on earlier menu choices.
+  const intro = /who\s+(are|is)\s+(you|this|whistle)|about\s+(you|yourself)|তোমরা কারা|আপনারা কারা/i.test(q);
+  const onTopic = intro || retrieve(q, 1, 2).length > 0;
+  const chunks = onTopic ? (retrieve(q + " " + lastUser, 3).length ? retrieve(q + " " + lastUser, 3) : KB.filter((c) => c.id === "about")) : [];
   const urgent = DANGER.test(q);
+  // Nothing in our written material relates to the question: it is not about the association. Do not guess.
+  if (!chunks.length) {
+    const t = await fallbackText(chatLang);
+    return { text: urgent ? NOTE[chatLang] + "\n\n" + t : t, link: `/${siteLang}/contact/` };
+  }
   const link = chunks[0] ? `/${siteLang}${chunks[0].url}` : undefined;
   const context = (chunks.length ? chunks : KB.filter((c) => c.id === "about" || c.id === "contact")).map((c) => `- ${c[chatLang]}`).join("\n").slice(0, 4000);
 
   let text = "";
   const r = await api("/api/askme", { message: q.slice(0, 500), lang: chatLang, history: history.slice(-6), context });
   if (r.ok && typeof r.data.answer === "string" && r.data.answer.trim()) text = r.data.answer.trim();
-  else if (chunks.length) text = chunks[0][chatLang];
-  else text = chatLang === "bn" ? `এ বিষয়ে আমার কাছে নির্ভরযোগ্য তথ্য নেই। অনুগ্রহ করে আমাদের ফোন করুন: ${PHONE}।` : `I don't have reliable information on that. Please call us on ${PHONE}.`;
+  else text = chunks[0][chatLang];
   if (urgent) text = NOTE[chatLang] + "\n\n" + text;
   return { text, link };
 }
