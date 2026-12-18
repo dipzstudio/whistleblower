@@ -14,13 +14,14 @@ type Btn = { label: string; act: string; cls?: string; ic?: string };
 const ICON: Record<string, string> = { about: "💚", work: "🏠", gethelp: "🆘", adopt: "👪", donate: "🎁", fundraise: "🤝", festival: "🪔", volunteer: "🙌", account: "👤", trust: "📄", contact: "📞" };
 type Msg = { role: "user" | "bot"; text: string; btns?: Btn[]; row?: boolean; link?: string };
 
-const S: Record<Lang, { title: string; sub: string; confirm: string; menuQ: string; main: string; change: string; close: string; send: string; ph: string; thinking: string; err: string; see: string; typeFirst: string }> = {
+const S: Record<Lang, { title: string; sub: string; confirm: string; menuQ: string; main: string; change: string; close: string; send: string; ph: string; thinking: string; err: string; see: string; typeFirst: string; note: string }> = {
   en: {
     title: "Ask us", sub: "Automated helper. For anything urgent, call us.",
     confirm: "You have selected English.", menuQ: "What would you like to know about? Choose an option, or type your question.",
     main: "Main menu", change: "Change language", close: "Close", send: "Send",
     ph: "Type your question", thinking: "Looking it up…", err: "Sorry, something went wrong. Please call us.",
     see: "Open this page →", typeFirst: "Choose a language first",
+    note: "Chats are saved with your approximate location and device type so we can help better. Please do not share passwords or bank details.",
   },
   hi: {
     title: "पूछिए", sub: "स्वचालित सहायक। ज़रूरी हो तो फ़ोन करें।",
@@ -28,6 +29,7 @@ const S: Record<Lang, { title: string; sub: string; confirm: string; menuQ: stri
     main: "मुख्य मेन्यू", change: "भाषा बदलें", close: "बंद करें", send: "भेजें",
     ph: "अपना प्रश्न लिखें", thinking: "खोज रहे हैं…", err: "माफ़ कीजिए, कुछ गड़बड़ हो गई। कृपया फ़ोन करें।",
     see: "यह पेज खोलें →", typeFirst: "पहले भाषा चुनें",
+    note: "बेहतर मदद के लिए चैट आपके अनुमानित स्थान और डिवाइस के प्रकार के साथ सहेजी जाती है। कृपया पासवर्ड या बैंक की जानकारी न भेजें।",
   },
   bn: {
     title: "জিজ্ঞাসা করুন", sub: "স্বয়ংক্রিয় সহকারী। জরুরি হলে ফোন করুন।",
@@ -35,6 +37,7 @@ const S: Record<Lang, { title: string; sub: string; confirm: string; menuQ: stri
     main: "প্রধান মেনু", change: "ভাষা বদলান", close: "বন্ধ করুন", send: "পাঠান",
     ph: "আপনার প্রশ্ন লিখুন", thinking: "খুঁজে দেখছি…", err: "দুঃখিত, কিছু সমস্যা হয়েছে। অনুগ্রহ করে ফোন করুন।",
     see: "এই পাতাটি খুলুন →", typeFirst: "আগে ভাষা বেছে নিন",
+    note: "ভালোভাবে সাহায্য করার জন্য চ্যাটটি আপনার আনুমানিক অবস্থান ও ডিভাইসের ধরনসহ সংরক্ষিত হয়। অনুগ্রহ করে পাসওয়ার্ড বা ব্যাংকের তথ্য পাঠাবেন না।",
   },
 };
 
@@ -97,7 +100,13 @@ export default function AskMe({ lang: siteLang }: { lang: Lang }) {
     while (out.length > 2 && JSON.stringify(out).length > 17000) out = out.slice(1);
     return out;
   };
-  const toServer = (m: Msg[], l: Lang | null) => { if (getToken()) void api("/api/chat/history", { messages: slim(m), lang: l }); };
+  const sid = () => { try { let v = localStorage.getItem("wba_sid"); if (!v) { v = ((crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36)) + "xxxxxxxxxxxx").replace(/[^A-Za-z0-9_-]/g, ""); localStorage.setItem("wba_sid", v); } return v; } catch { return ""; } };
+  // Members: saved to their account. Visitors who are not signed in: saved as a conversation record for staff (see the notice under the chat box).
+  const toServer = (m: Msg[], l: Lang | null) => {
+    if (getToken()) { void api("/api/chat/history", { messages: slim(m), lang: l }); return; }
+    const session = sid();
+    if (session && m.some((x) => x.role === "user")) void api("/api/chat/log", { session, messages: slim(m).map((x) => ({ role: x.role, text: x.text, link: x.link })), lang: l, page: location.pathname, ref: document.referrer });
+  };
 
   // Load this device's saved conversation, then (if signed in) the member's saved one, newest wins.
   useEffect(() => {
@@ -266,6 +275,7 @@ export default function AskMe({ lang: siteLang }: { lang: Lang }) {
         <input ref={input} value={text} onChange={(e) => setText(e.target.value)} placeholder={cl ? s.ph : s.typeFirst} aria-label={cl ? s.ph : s.typeFirst} maxLength={500} disabled={!cl} />
         <button disabled={busy || !cl || !text.trim()}>{s.send}</button>
       </form>
+      <p className="ask-note">{s.note}</p>
     </section>
   );
 }

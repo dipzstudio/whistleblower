@@ -2,6 +2,7 @@
 // AI configuration: API keys, the model chain (a trigger plus four fallbacks), and a connectivity test.
 import { useEffect, useMemo, useState } from "react";
 import { call } from "../api";
+import AiDocs from "./AiDocs";
 import { useApi, useUi, PageHead, Card, Badge, Toggle, Modal, Field, Ic, Skeleton, ErrorBox, dt } from "../ui";
 
 type Step = { slot: number; model: string };
@@ -9,6 +10,7 @@ type Key = { slot: number; label: string; source: "portal" | "secret" | "none"; 
 type Feature = { id: string; label: string; sub: string; enabled: boolean; chain: Step[]; updated_at: string | null; updated_by: string | null };
 type Result = { n: number; state: "ok" | "fail" | "nokey" | "unused"; ms?: number; error?: string | null };
 
+const stepName = (i: number) => (i === 0 ? "Trigger" : `Fallback ${i}`);
 const RECOMMENDED: Step[] = [
   { slot: 1, model: "nvidia/nemotron-3-ultra-550b-a55b:free" },
   { slot: 1, model: "nvidia/nemotron-3.5-super-vl:free" },
@@ -18,7 +20,7 @@ const RECOMMENDED: Step[] = [
 ];
 
 export default function AiPanel() {
-  const { data, loading, error, reload } = useApi<{ keys: Key[]; features: Feature[]; names: string[] }>("/api/super/ai");
+  const { data, loading, error, reload } = useApi<{ keys: Key[]; features: Feature[]; max_steps: number; embedding: { slot: number; model: string } }>("/api/super/ai");
   const models = useApi<{ models: { id: string; name: string; ctx: number }[] }>("/api/super/ai/models");
   const { toast, ask } = useUi();
   const [feat, setFeat] = useState("chat");
@@ -46,6 +48,9 @@ export default function AiPanel() {
   const hasKey = (slot: number) => !!data?.keys.find((k) => k.slot === slot && k.source !== "none");
 
   const setStep = (i: number, p: Partial<Step>) => { setChain((c) => c.map((x, k) => (k === i ? { ...x, ...p } : x))); setTest(null); };
+  const move = (i: number, d: number) => { setChain((c) => { const j = i + d; if (j < 0 || j >= c.length) return c; const n = [...c]; [n[i], n[j]] = [n[j], n[i]]; return n; }); setTest(null); };
+  const drop = (i: number) => { setChain((c) => (c.length > 1 ? c.filter((_, k) => k !== i) : c)); setTest(null); };
+  const add = () => { setChain((c) => [...c, { slot: c[c.length - 1]?.slot || 1, model: c[c.length - 1]?.model || RECOMMENDED[0].model }]); setTest(null); };
 
   async function save() {
     setBusy(true);
@@ -103,25 +108,30 @@ export default function AiPanel() {
           {f && (
             <Card title={f.label} sub={f.sub} action={<div className="ai-onoff"><Badge tone={on ? "green" : "grey"}>{on ? "Enabled" : "Off"}</Badge><Toggle on={on} onChange={(v) => { setOn(v); setTest(null); }} label="Enable this AI feature" /></div>}>
               {!on && <p className="ai-note">While this is off, visitors get the built-in answers only and no AI call is made.</p>}
-              <h5 className="mini-h ai-h">Response model fallback chain <span>(tried in order, fixed steps)</span></h5>
+              <h5 className="mini-h ai-h">Response model fallback chain <span>(the trigger answers first; if it fails, the next step is tried. Use the arrows to change the order.)</span></h5>
               <div className="ai-chain">
                 {chain.map((s, i) => {
                   const t = test?.find((x) => x.n === i);
                   return (
                     <div key={i} className={`ai-step${t ? " " + t.state : ""}`}>
-                      <span className="ai-step-n">{data.names[i]}</span>
-                      <select aria-label={`${data.names[i]} key`} value={s.slot} onChange={(e) => setStep(i, { slot: Number(e.target.value) })}>
+                      <span className="ai-step-n">{stepName(i)}</span>
+                      <select aria-label={`${stepName(i)} key`} value={s.slot} onChange={(e) => setStep(i, { slot: Number(e.target.value) })}>
                         <option value={0}>Not used</option>
                         {data.keys.map((k) => <option key={k.slot} value={k.slot}>{k.label}{k.source === "none" ? " (no key)" : ""}</option>)}
                       </select>
                       {models.data ? (
-                        <select aria-label={`${data.names[i]} model`} value={s.model} onChange={(e) => setStep(i, { model: e.target.value })} disabled={s.slot === 0}>
+                        <select aria-label={`${stepName(i)} model`} value={s.model} onChange={(e) => setStep(i, { model: e.target.value })} disabled={s.slot === 0}>
                           {s.model && !known.has(s.model) && <option value={s.model}>{s.model}</option>}
                           {Object.entries(groups).map(([p, list]) => (
                             <optgroup key={p} label={p}>{list.map((m) => <option key={m.id} value={m.id}>{m.id}{m.ctx ? ` · ${Math.round(m.ctx / 1000)}k` : ""}</option>)}</optgroup>))}
                         </select>
-                      ) : <input aria-label={`${data.names[i]} model`} value={s.model} onChange={(e) => setStep(i, { model: e.target.value })} disabled={s.slot === 0} placeholder="provider/model:free" />}
+                      ) : <input aria-label={`${stepName(i)} model`} value={s.model} onChange={(e) => setStep(i, { model: e.target.value })} disabled={s.slot === 0} placeholder="provider/model:free" />}
                       <span className="ai-step-r">
+                        <span className="ai-mv">
+                          <button type="button" onClick={() => move(i, -1)} disabled={i === 0} aria-label={`Move ${stepName(i)} up`} title="Move up"><span className="up"><Ic n="chevron" s={16} /></span></button>
+                          <button type="button" onClick={() => move(i, 1)} disabled={i === chain.length - 1} aria-label={`Move ${stepName(i)} down`} title="Move down"><Ic n="chevron" s={16} /></button>
+                          <button type="button" onClick={() => drop(i)} disabled={chain.length < 2} aria-label={`Remove ${stepName(i)}`} title="Remove step"><Ic n="x" s={15} /></button>
+                        </span>
                         {s.slot > 0 && !hasKey(s.slot) && <Badge tone="amber">No key</Badge>}
                         {t?.state === "ok" && <Badge tone="green">{t.ms} ms</Badge>}
                         {t?.state === "fail" && <span title={t.error || ""}><Badge tone="red">Failed</Badge></span>}
@@ -130,8 +140,9 @@ export default function AiPanel() {
                   );
                 })}
               </div>
+              {chain.length < (data.max_steps || 8) && <button type="button" className="btn ghost sm ai-addstep" onClick={add}><Ic n="plus" s={15} />Add a fallback step</button>}
               {test?.some((x) => x.state === "fail") && (
-                <ul className="ai-errs">{test.filter((x) => x.state === "fail").map((x) => <li key={x.n}><b>{data.names[x.n]}:</b> {x.error}</li>)}</ul>
+                <ul className="ai-errs">{test.filter((x) => x.state === "fail").map((x) => <li key={x.n}><b>{stepName(x.n)}:</b> {x.error}</li>)}</ul>
               )}
               <p className="muted small ai-foot">{f.updated_at ? <>Last updated {dt(f.updated_at)} by {f.updated_by}</> : "Using the recommended defaults. Nothing saved yet."}</p>
               <div className="ai-actions">
@@ -144,6 +155,7 @@ export default function AiPanel() {
           )}
         </>
       )}
+      {data && <AiDocs keys={data.keys} embedding={data.embedding} onSaved={reload} />}
       {keyFor && <KeyModal k={keyFor} onClose={() => setKeyFor(null)} onSaved={() => { setKeyFor(null); reload(); }} />}
     </>
   );
