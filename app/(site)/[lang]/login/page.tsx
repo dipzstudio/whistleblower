@@ -19,11 +19,12 @@ export default async function Login({ params }: P) {
     >
       <Form endpoint="/api/auth/login" wrapData={false} redirect={L("/account/")}
         submit={t("Sign in", "লগ ইন")} ok="" err={t("Sorry, could not sign in.", "দুঃখিত, লগ ইন করা গেল না।")}
-        errors={{ credentials: t("Email or password is wrong.", "ইমেল বা পাসওয়ার্ড ভুল।"), email: t("Please check your email address.", "ইমেল ঠিকানাটি দেখে নিন।") }}
+        errors={{ credentials: t("Username/email or password is wrong.", "ইউজারনেম/ইমেল বা পাসওয়ার্ড ভুল।"), rate: t("Too many tries. Please wait a few minutes.", "অনেকবার চেষ্টা হয়েছে। কয়েক মিনিট অপেক্ষা করুন।") }}
         fields={[
-          { name: "email", label: t("Email", "ইমেল"), type: "email", required: true, auto: "email" },
+          { name: "identifier", label: t("Email or username", "ইমেল বা ইউজারনেম"), type: "text", required: true, auto: "username" },
           { name: "password", label: t("Password", "পাসওয়ার্ড"), type: "password", required: true, auto: "current-password" },
-        ]} />
+        ]}
+        demo={{ title: t("For review: sample member login", "পর্যালোচনার জন্য: নমুনা সদস্য লগ ইন"), lines: [[t("Username", "ইউজারনেম"), "member1"], [t("Password", "পাসওয়ার্ড"), "member1234"]], fill: t("Fill these in", "এগুলো বসান"), values: { identifier: "member1", password: "member1234" } }} />
       <p className="small">{t("Forgot your password? Contact us and we will reset it. Self-service reset is coming.", "পাসওয়ার্ড ভুলে গেছেন? আমাদের জানান, আমরা রিসেট করে দেব। নিজে রিসেটের সুবিধা আসছে।")}</p>
     </FormPage>
     </>

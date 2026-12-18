@@ -7,7 +7,8 @@ import { topicAnswer, freeAnswer } from "@/lib/askme";
 // The chat has its own language, chosen inside the chat. It does not follow the site's Language box.
 const CHAT_KEY = "wba_chat_lang";
 
-type Btn = { label: string; act: string; cls?: string };
+type Btn = { label: string; act: string; cls?: string; ic?: string };
+const ICON: Record<string, string> = { about: "💚", work: "🏠", gethelp: "🆘", adopt: "👪", donate: "🎁", fundraise: "🤝", festival: "🪔", volunteer: "🙌", account: "👤", trust: "📄", contact: "📞" };
 type Msg = { role: "user" | "bot"; text: string; btns?: Btn[]; row?: boolean; link?: string };
 
 const S = {
@@ -55,8 +56,8 @@ export default function AskMe({ lang: siteLang }: { lang: Lang }) {
   const input = useRef<HTMLInputElement>(null);
   const s = S[cl ?? siteLang];
 
-  const langBtns: Btn[] = [{ label: "English", act: "lang:en" }, { label: "বাংলা", act: "lang:bn" }];
-  const menuBtns = (l: Lang): Btn[] => [...MENU.map((m) => ({ label: m[l], act: "topic:" + m.id })), { label: S[l].change, act: "lang" }];
+  const langBtns: Btn[] = [{ label: "English", act: "lang:en", ic: "🇬🇧" }, { label: "বাংলা", act: "lang:bn", ic: "🇮🇳" }];
+  const menuBtns = (l: Lang): Btn[] => [...MENU.map((m) => ({ label: m[l], act: "topic:" + m.id, ic: ICON[m.id] })), { label: S[l].change, act: "lang", ic: "🌐", cls: "alt" }];
 
   // First time the panel opens: hello, then ask for a language (unless the visitor already picked one on this device).
   useEffect(() => {
@@ -91,9 +92,9 @@ export default function AskMe({ lang: siteLang }: { lang: Lang }) {
     setBusy(true);
     try {
       const a = await get();
-      push({ role: "bot", text: a.text, link: a.link, btns: [{ label: S[l].main, act: "menu", cls: "main" }] });
+      push({ role: "bot", text: a.text, link: a.link, btns: [{ label: S[l].main, act: "menu", cls: "main", ic: "☰" }] });
     } catch {
-      push({ role: "bot", text: S[l].err, btns: [{ label: S[l].main, act: "menu", cls: "main" }] });
+      push({ role: "bot", text: S[l].err, btns: [{ label: S[l].main, act: "menu", cls: "main", ic: "☰" }] });
     }
     setBusy(false);
   }
@@ -118,8 +119,9 @@ export default function AskMe({ lang: siteLang }: { lang: Lang }) {
 
   if (!open)
     return (
-      <button className="ask-fab" onClick={() => setOpen(true)} aria-label={siteLang === "bn" ? "জিজ্ঞাসা করুন, সহায়তা চ্যাট খুলুন" : "Open help chat"} title={siteLang === "bn" ? "জিজ্ঞাসা করুন" : "Ask us"}>
-        <Robot size={34} />
+      <button className="ask-fab" onClick={() => setOpen(true)} aria-label={siteLang === "bn" ? "সাহায্য: চ্যাট খুলুন" : "Help: open chat"} title={siteLang === "bn" ? "সাহায্য" : "Help"}>
+        <Robot size={30} />
+        <span className="lbl">{siteLang === "bn" ? "সাহায্য" : "HELP"}</span>
       </button>
     );
 
@@ -144,13 +146,13 @@ export default function AskMe({ lang: siteLang }: { lang: Lang }) {
               </div>
               {m.btns && i === msgs.length - 1 && (
                 <div className={`opts${m.row ? " row" : ""}`}>
-                  {m.btns.map((b) => (<button key={b.act} className={b.cls} onClick={() => act(b.act, b.label)}>{b.label}</button>))}
+                  {m.btns.map((b, k) => (<button key={b.act} className={b.cls} style={{ animationDelay: `${k * 40}ms` }} onClick={() => act(b.act, b.label)}>{b.ic && <i aria-hidden="true">{b.ic}</i>}{b.label}</button>))}
                 </div>
               )}
             </div>
           )
         )}
-        {busy && <div className="bot small">{s.thinking}</div>}
+        {busy && <div className="bot typing" aria-label={s.thinking}><span /><span /><span /></div>}
       </div>
       <form onSubmit={(e) => { e.preventDefault(); send(text); }}>
         <input ref={input} value={text} onChange={(e) => setText(e.target.value)} placeholder={cl ? s.ph : s.typeFirst} aria-label={cl ? s.ph : s.typeFirst} maxLength={500} disabled={!cl} />

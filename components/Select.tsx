@@ -13,6 +13,8 @@ export default function Select({ id, name, options, placeholder, defaultValue = 
   const [val, setVal] = useState(defaultValue);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
+  const [up, setUp] = useState(false);          // open upwards when there is no room below
+  const [maxH, setMaxH] = useState(256);
   const box = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLUListElement>(null);
   const sel = options.find((o) => o.v === val);
@@ -25,7 +27,19 @@ export default function Select({ id, name, options, placeholder, defaultValue = 
   }, [open]);
   useEffect(() => { list.current?.children[active]?.scrollIntoView({ block: "nearest" }); }, [active, open]);
 
-  const openList = () => { setActive(Math.max(0, options.findIndex((o) => o.v === val))); setOpen(true); };
+  const openList = () => {
+    // Decide the direction from the space around the field, so a field near the bottom edge opens upwards.
+    const r = box.current?.getBoundingClientRect();
+    if (r) {
+      const need = Math.min(256, options.length * 44 + 14);
+      const below = window.innerHeight - r.bottom - 12, above = r.top - 12;
+      const goUp = below < need && above > below;
+      setUp(goUp);
+      setMaxH(Math.max(120, Math.min(256, goUp ? above : below)));
+    }
+    setActive(Math.max(0, options.findIndex((o) => o.v === val)));
+    setOpen(true);
+  };
   const pick = (i: number) => { const v = options[i].v; setVal(v); onChange?.(v); setOpen(false); };
 
   function key(e: React.KeyboardEvent) {
@@ -54,7 +68,7 @@ export default function Select({ id, name, options, placeholder, defaultValue = 
         <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2.5 5l4.5 4.5L11.5 5" /></svg>
       </button>
       {open && (
-        <ul className="sel-list" role="listbox" id={lid} ref={list}>
+        <ul className={`sel-list${up ? " up" : ""}`} style={{ maxHeight: maxH }} role="listbox" id={lid} ref={list}>
           {options.map((o, i) => (
             <li key={o.v} id={`${uid}-o${i}`} role="option" aria-selected={o.v === val} className={i === active ? "on" : ""}
               onMouseEnter={() => setActive(i)} onMouseDown={(e) => e.preventDefault()} onClick={() => pick(i)}>

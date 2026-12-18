@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getLang, type P } from "@/lib/page";
+import Pic from "@/components/Pic";
 
 export async function generateMetadata({ params }: P) { const { t } = await getLang(params); return { title: t("About us", "আমাদের কথা") }; }
 
@@ -32,7 +33,7 @@ export default async function About({ params }: P) {
             <p>{t("[To be written by the association: the meaning of the name, and the idea of speaking up for children who cannot.]", "[সংস্থা লিখবে: নামের অর্থ, এবং যে শিশুরা নিজে বলতে পারে না তাদের হয়ে কথা বলার ভাবনা।]")}</p>
           </div>
           <div className="c-5" style={{ gridColumn: "8 / span 5" }}>
-            <div className="ph tall">{t("Photo: our team (placeholder)", "ছবি: আমাদের দল (নমুনা)")}</div>
+            <Pic name="team" alt={t("Our team and volunteers", "আমাদের দল ও স্বেচ্ছাসেবকরা")} />
           </div>
         </div>
       </section>

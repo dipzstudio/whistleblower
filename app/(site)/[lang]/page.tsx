@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getLang, type P } from "@/lib/page";
+import Pic from "@/components/Pic";
 
 export default async function Home({ params }: P) {
   const { t, L } = await getLang(params);
@@ -23,35 +24,49 @@ export default async function Home({ params }: P) {
   ];
 
   const ways: [string, string][] = [
-    [t("The child comes first", "শিশুই আগে"), t("Every decision starts with what is safe and best for the child. We protect each child’s identity and never publish a face or full name without written consent.", "প্রতিটি সিদ্ধান্ত শুরু হয় শিশুর জন্য কী নিরাপদ ও সবচেয়ে ভালো, তা দিয়ে। আমরা প্রতিটি শিশুর পরিচয় সুরক্ষিত রাখি এবং লিখিত সম্মতি ছাড়া কখনও মুখ বা পুরো নাম প্রকাশ করি না।")],
+    [t("Children come first", "শিশুদের সুরক্ষা সবার আগে"), t("Every decision starts with what is safe and best for the child. We protect each child’s identity and never publish a face or full name without written consent.", "প্রতিটি সিদ্ধান্ত শুরু হয় শিশুর জন্য কী নিরাপদ ও সবচেয়ে ভালো, তা দিয়ে। আমরা প্রতিটি শিশুর পরিচয় সুরক্ষিত রাখি এবং লিখিত সম্মতি ছাড়া কখনও মুখ বা পুরো নাম প্রকাশ করি না।")],
     [t("Always within the law", "সবসময় আইনের মধ্যে"), t("Adoption, child care and fundraising follow the law and official processes. We never arrange anything informally or for money.", "দত্তক, শিশু পরিচর্যা ও তহবিল সংগ্রহ আইন ও সরকারি প্রক্রিয়া মেনে চলে। আমরা কখনও অনানুষ্ঠানিকভাবে বা টাকার বিনিময়ে কিছু করি না।")],
     [t("Open about money", "টাকার ব্যাপারে খোলামেলা"), t("Every donation gets a receipt. Our registration, accounts and annual reports are published for anyone to read.", "প্রতিটি দানের রসিদ দেওয়া হয়। আমাদের নিবন্ধন, হিসাব ও বার্ষিক প্রতিবেদন সবার পড়ার জন্য প্রকাশ করা হয়।")],
   ];
 
   return (
     <>
-      <section className="band" style={{ paddingBottom: "2rem" }}>
+      <section className="hero">
         <div className="wrap split">
           <div className="c-7">
-            <p className="kicker">{t("West Bengal", "পশ্চিমবঙ্গ")}</p>
+            <p className="kicker">{t("West Bengal · Children, families, community", "পশ্চিমবঙ্গ · শিশু, পরিবার, সমাজ")}</p>
             <h1>
-              {t("Every child needs a ", "প্রতিটি শিশুর দরকার ")}
+              {t("Every child deserves a ", "প্রতিটি শিশুর প্রাপ্য ")}
               <span className="mark">{t("safe place to grow.", "বড় হওয়ার একটি নিরাপদ জায়গা।")}</span>
             </h1>
             <p className="lede">
               {t(
-                "Whistle Blower Association shelters children and gives them healthcare, food and education. We help parents adopt within the law, help families raise money in a crisis, and carry food, clothes and supplies to poor and needy people at festivals and occasions.",
-                "হুইসেল ব্লোয়ার অ্যাসোসিয়েশন শিশুদের আশ্রয়, স্বাস্থ্যসেবা, খাবার ও শিক্ষা দেয়। আমরা আইন মেনে দত্তক নিতে অভিভাবকদের সাহায্য করি, সংকটে পড়া পরিবারের জন্য তহবিল তুলতে পাশে থাকি, আর উৎসব ও অনুষ্ঠানে গরিব ও দুঃস্থ মানুষের কাছে খাবার, জামাকাপড় ও সামগ্রী পৌঁছে দিই।"
+                "We give children shelter, healthcare, food and schooling. We help parents adopt within the law, help families raise money in a crisis, and take food and clothes to people in need at festivals.",
+                "আমরা শিশুদের আশ্রয়, স্বাস্থ্যসেবা, খাবার ও পড়াশোনার ব্যবস্থা করি। আইন মেনে দত্তক নিতে অভিভাবকদের সাহায্য করি, সংকটে পরিবারের জন্য তহবিল তুলি, আর উৎসবে অভাবী মানুষের কাছে খাবার ও জামাকাপড় পৌঁছে দিই।"
               )}
             </p>
-            <p style={{ display: "flex", gap: "1.2rem", alignItems: "center", flexWrap: "wrap" }}>
-              <Link className="btn" href={L("/donate")}>{t("Donate", "দান করুন")}</Link>
-              <Link href={L("/get-help")}>{t("Or ask for help →", "অথবা সাহায্য চান →")}</Link>
+            <p className="cta">
+              <Link className="btn big" href={L("/get-help")}>{t("I need help", "আমার সাহায্য দরকার")}</Link>
+              <Link className="btn big line" href={L("/donate")}>{t("Donate", "দান করুন")}</Link>
             </p>
+            <p className="sos"><b>{t("A child in danger right now?", "কোনো শিশু এখনই বিপদে?")}</b> {t("Call Childline 1098 or police 112 first.", "আগে চাইল্ডলাইন ১০৯৮ বা পুলিশ ১১২-এ ফোন করুন।")}</p>
           </div>
-          <div className="c-5 push">
-            <div className="ph tall">{t("Photo: a child at the shelter (placeholder)", "ছবি: আশ্রয়ে একটি শিশু (নমুনা)")}</div>
+          <div className="c-5">
+            <Pic name="hero" alt={t("Children and caregivers outside the shelter home", "আশ্রয়ের বাড়ির সামনে শিশু ও যত্নকর্মীরা")} />
           </div>
+        </div>
+        <div className="wrap quick">
+          {([
+            ["/get-help", t("Get help", "সাহায্য চাই"), t("Shelter, treatment, food, school", "আশ্রয়, চিকিৎসা, খাবার, স্কুল"), "M12 21s-7-4.6-7-11a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 6.4-7 11-7 11z"],
+            ["/adopt", t("Adopt", "দত্তক নিন"), t("Step by step, within the law", "আইন মেনে, ধাপে ধাপে"), "M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"],
+            ["/fundraise", t("Raise funds", "তহবিল তুলুন"), t("For treatment or schooling", "চিকিৎসা বা পড়াশোনার জন্য"), "M12 3v18M17 7.5c0-2-2.2-3-5-3s-5 1.2-5 3.200c0 4.800 10 2.600 10 7.300 0 2-2.200 3.500-5 3.500s-5-1.300-5-3.500"],
+            ["/festival", t("Give at festivals", "উৎসবে দান"), t("Food, clothes, supplies", "খাবার, জামাকাপড়, সামগ্রী"), "M12 3l2.600 5.800 6.400.700-4.800 4.300 1.400 6.200L12 16.800 6.400 20l1.400-6.200L3 9.500l6.400-.700z"],
+          ] as [string, string, string, string][]).map(([href, h, d, ic]) => (
+            <Link key={href} href={L(href)} className="q">
+              <span className="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={ic} /></svg></span>
+              <b>{h}</b><span>{d}</span>
+            </Link>
+          ))}
         </div>
       </section>
 
@@ -127,7 +142,7 @@ export default async function Home({ params }: P) {
             <p className="kicker">{t("Stories (placeholder)", "গল্প (নমুনা)")}</p>
             <h3>{t("Real stories will go here, with consent.", "সম্মতি নিয়ে এখানে সত্যি গল্প থাকবে।")}</h3>
             <p>{t("We will tell what changed, in which village or ward, and how long it took. We will never show a child’s face or full name without written permission from the guardian.", "কী বদলাল, কোন গ্রাম বা ওয়ার্ডে, কত সময় লাগল, সেটাই বলব। অভিভাবকের লিখিত অনুমতি ছাড়া কখনও শিশুর মুখ বা পুরো নাম দেখাব না।")}</p>
-            <div className="ph wide">{t("Photo (placeholder)", "ছবি (নমুনা)")}</div>
+            <Pic name="stories" wide alt={t("A family and children near their home", "বাড়ির কাছে একটি পরিবার ও শিশুরা")} />
           </div>
         </div>
       </section>

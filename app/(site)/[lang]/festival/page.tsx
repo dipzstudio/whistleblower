@@ -1,6 +1,7 @@
 import { getLang, type P } from "@/lib/page";
 import { f, submitText } from "@/lib/forms";
 import Form from "@/components/Form";
+import Pic from "@/components/Pic";
 
 export async function generateMetadata({ params }: P) { const { t } = await getLang(params); return { title: t("Festival giving drives", "উৎসবে দান কর্মসূচি") }; }
 
@@ -25,11 +26,12 @@ export default async function Festival({ params }: P) {
     <>
       <section className="band">
         <div className="wrap split">
-          <div className="c-8">
+          <div className="c-7">
             <p className="kicker">{t("Festival and occasion giving", "উৎসব ও অনুষ্ঠানে দান")}</p>
             <h1>{t("When the city celebrates, no one should be left out.", "শহর যখন উৎসবে মাতে, কেউ যেন বাদ না পড়ে।")}</h1>
             <p className="lede">{t("At Durga Puja, Eid, Christmas, Diwali, Poila Boishakh or a cold winter, many families go without a meal or a new set of clothes. Clubs and groups can change that. We help you give well.", "দুর্গাপুজো, ঈদ, বড়দিন, দীপাবলি, পয়লা বৈশাখ বা কনকনে শীতে অনেক পরিবারের একবেলা খাবার বা নতুন জামাও জোটে না। ক্লাব ও সংগঠন তা বদলাতে পারে। ঠিকভাবে দিতে আমরা সাহায্য করি।")}</p>
           </div>
+          <div className="c-5"><Pic name="festival" alt={t("Festival lights and boxes of supplies", "উৎসবের আলো ও সামগ্রীর বাক্স")} /></div>
         </div>
       </section>
       <section className="band">

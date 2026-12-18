@@ -1,4 +1,5 @@
 import Link from "next/link";
+import OfficeMap from "./OfficeMap";
 import { ui, ORG, PHONE, EMAIL, type Lang } from "@/lib/i18n";
 
 export default function Footer({ lang }: { lang: Lang }) {
@@ -27,8 +28,12 @@ export default function Footer({ lang }: { lang: Lang }) {
           </ul>
         </div>
         <div className="c-4">
-          <p className="small">{f.draft[lang]}</p>
+          <h3>{f.find[lang]}</h3>
+          <OfficeMap lang={lang} />
         </div>
+      </div>
+      <div className="wrap">
+        <p className="small fine">{f.draft[lang]}</p>
       </div>
     </footer>
   );

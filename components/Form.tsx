@@ -16,6 +16,7 @@ type Props = {
   err: string;
   errors?: Record<string, string>;  // specific messages keyed by the API's error code
   redirect?: string;                // go here on success instead of showing the thank-you panel
+  demo?: { title: string; lines: [string, string][]; fill: string; values: Record<string, string> }; // review-only sample login shown under the button
 };
 
 const M = {
@@ -23,7 +24,7 @@ const M = {
   bn: { req: "এটি পূরণ করুন", pick: "একটি বেছে নিন", email: "সঠিক ইমেল ঠিকানা লিখুন", tel: "সঠিক ফোন নম্বর লিখুন", pw: "৮ বা তার বেশি অক্ষর দিন", choose: "বেছে নিন…", sending: "পাঠানো হচ্ছে…", again: "আরেকটি পাঠান", thanks: "ধন্যবাদ", opt: "(ঐচ্ছিক)" },
 };
 
-export default function Form({ endpoint, extra, wrapData = true, fields, submit, ok, err, errors, redirect }: Props) {
+export default function Form({ endpoint, extra, wrapData = true, fields, submit, ok, err, errors, redirect, demo }: Props) {
   const lang = (usePathname() || "").startsWith("/bn") ? "bn" : "en";
   const m = M[lang];
   const [state, setState] = useState<"idle" | "busy" | "ok" | "err">("idle");
@@ -97,6 +98,13 @@ export default function Form({ endpoint, extra, wrapData = true, fields, submit,
       <div className="hp" aria-hidden="true"><label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
       <button className="btn wide" disabled={state === "busy"}>{state === "busy" ? m.sending : submit}</button>
       {state === "err" && <p className="msg err" role="alert">{msg}</p>}
+      {demo && (
+        <div className="demo">
+          <p className="demo-t">{demo.title}</p>
+          <dl>{demo.lines.map(([k, v]) => (<div key={k}><dt>{k}</dt><dd><code>{v}</code></dd></div>))}</dl>
+          <button type="button" className="btn line" onClick={() => { for (const [k, v] of Object.entries(demo.values)) { const el = document.getElementById(`f-${k}`) as HTMLInputElement | null; if (el) el.value = v; } setBad({}); }}>{demo.fill}</button>
+        </div>
+      )}
     </form>
   );
 }

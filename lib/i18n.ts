@@ -13,7 +13,7 @@ export const ui = {
   nav: {
     work: { en: "What we do", bn: "আমাদের কাজ" },
     help: { en: "Get help", bn: "সাহায্য চাই" },
-    adopt: { en: "Adopt a child", bn: "দত্তক নিন" },
+    adopt: { en: "Adoption", bn: "দত্তক" },
     fundraise: { en: "Fundraise", bn: "তহবিল সংগ্রহ" },
     about: { en: "About us", bn: "আমাদের কথা" },
     donate: { en: "Donate", bn: "দান করুন" },
@@ -23,6 +23,7 @@ export const ui = {
     otherLang: { en: "বাংলা", bn: "English" },
   },
   foot: {
+    find: { en: "Find our office", bn: "আমাদের অফিস" },
     more: { en: "Also", bn: "আরও" },
     festival: { en: "Festival giving drives", bn: "উৎসবে দান কর্মসূচি" },
     volunteer: { en: "Volunteer", bn: "স্বেচ্ছাসেবক হন" },

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getLang, type P } from "@/lib/page";
+import Pic from "@/components/Pic";
 
 export async function generateMetadata({ params }: P) { const { t } = await getLang(params); return { title: t("What we do", "আমাদের কাজ") }; }
 
@@ -45,7 +46,7 @@ export default async function Work({ params }: P) {
         <div className="wrap split">
           <div className="c-8">
             <p className="kicker">{t("What we do", "আমাদের কাজ")}</p>
-            <h1>{t("Care for the whole child, and support for the families around them.", "পুরো শিশুটির যত্ন, আর তার চারপাশের পরিবারগুলির পাশে থাকা।")}</h1>
+            <h1>{t("Looking after every child, and standing with the families around them.", "প্রতিটি শিশুর যত্ন, আর তাদের পরিবারগুলির পাশে থাকা।")}</h1>
             <p className="lede">{t("Our work has two parts: the daily care of children in our shelter, and three programmes that reach families and neighbourhoods.", "আমাদের কাজের দুটি অংশ: আশ্রয়ে থাকা শিশুদের প্রতিদিনের যত্ন, আর পরিবার ও পাড়ার মানুষের কাছে পৌঁছানো তিনটি কর্মসূচি।")}</p>
           </div>
         </div>
@@ -61,7 +62,7 @@ export default async function Work({ params }: P) {
         <section key={c.id} id={c.id} className="band" style={{ scrollMarginTop: "1rem", borderTop: i === 0 ? 0 : undefined }}>
           <div className="wrap split">
             <div className="c-5" style={{ order: i % 2 ? 2 : 0, gridColumn: i % 2 ? "8 / span 5" : "1 / span 5" }}>
-              <div className="ph">{c.ph}</div>
+              <Pic name={c.id} alt={c.ph} />
             </div>
             <div className="c-6" style={{ order: 1, gridColumn: i % 2 ? "1 / span 6" : "7 / span 6" }}>
               <h3 style={{ fontFamily: "var(--serif)", fontWeight: 500, fontSize: "1.7rem" }}>{c.h}</h3>

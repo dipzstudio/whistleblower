@@ -1,6 +1,7 @@
 import { getLang, type P } from "@/lib/page";
 import { f, submitText } from "@/lib/forms";
 import Form from "@/components/Form";
+import Pic from "@/components/Pic";
 
 export async function generateMetadata({ params }: P) { const { t } = await getLang(params); return { title: t("Fundraise for someone in need", "অভাবীদের জন্য তহবিল সংগ্রহ") }; }
 
@@ -23,11 +24,12 @@ export default async function Fundraise({ params }: P) {
     <>
       <section className="band">
         <div className="wrap split">
-          <div className="c-8">
+          <div className="c-7">
             <p className="kicker">{t("Fundraise", "তহবিল সংগ্রহ")}</p>
             <h1>{t("Help someone raise money, the honest way.", "সৎভাবে কারও জন্য টাকা তুলতে সাহায্য করুন।")}</h1>
             <p className="lede">{t("When a family faces a cost it cannot meet, strangers are often willing to help, if they can trust the appeal. We make that trust possible by checking every case before it goes public.", "কোনো পরিবার সামলাতে না পারা খরচের মুখে পড়লে অচেনা মানুষও সাহায্য করতে চান, যদি আবেদনটিতে ভরসা রাখতে পারেন। জনসমক্ষে আনার আগে প্রতিটি ঘটনা যাচাই করে আমরা সেই ভরসা তৈরি করি।")}</p>
           </div>
+          <div className="c-5"><Pic name="fundraise" alt={t("A donation jar with coins and a heart", "মুদ্রা ও হৃদয়ের ছবি-সহ দানের বয়াম")} /></div>
         </div>
       </section>
       <section className="band">

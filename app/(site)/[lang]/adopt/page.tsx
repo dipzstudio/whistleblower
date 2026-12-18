@@ -1,6 +1,7 @@
 import { getLang, type P } from "@/lib/page";
 import { f, submitText } from "@/lib/forms";
 import Form from "@/components/Form";
+import Pic from "@/components/Pic";
 
 export async function generateMetadata({ params }: P) { const { t } = await getLang(params); return { title: t("Adopt a child", "দত্তক নিন") }; }
 
@@ -31,7 +32,7 @@ export default async function Adopt({ params }: P) {
     <>
       <section className="band">
         <div className="wrap split">
-          <div className="c-8">
+          <div className="c-7">
             <p className="kicker">{t("Adopt a child", "দত্তক নিন")}</p>
             <h1>{t("Adoption, done lawfully and gently.", "আইন মেনে, মমতার সঙ্গে দত্তক।")}</h1>
             <p className="lede">{t("Adopting a child is one of the biggest decisions a family can make. We help parents do it within the law, so that the child is protected and the family is secure.", "শিশু দত্তক নেওয়া একটি পরিবারের সবচেয়ে বড় সিদ্ধান্তগুলির একটি। আইনের মধ্যে থেকে তা করতে আমরা অভিভাবকদের সাহায্য করি, যাতে শিশু সুরক্ষিত থাকে এবং পরিবার নিশ্চিন্ত হয়।")}</p>
@@ -40,6 +41,7 @@ export default async function Adopt({ params }: P) {
               {t("In India, legal adoption goes only through the official system. Nobody can lawfully give or sell you a child, and you should never pay money for a child. If someone offers, please tell us or call Childline 1098.", "ভারতে আইনি দত্তক শুধুই সরকারি ব্যবস্থার মধ্য দিয়ে হয়। কেউ আইনত আপনাকে শিশু দিতে বা বিক্রি করতে পারেন না, শিশুর জন্য কখনও টাকা দেবেন না। কেউ প্রস্তাব দিলে আমাদের জানান বা চাইল্ডলাইন ১০৯৮-এ ফোন করুন।")}
             </div>
           </div>
+          <div className="c-5"><Pic name="adoption" alt={t("A family walking home together", "একসঙ্গে বাড়ি ফেরা একটি পরিবার")} /></div>
         </div>
       </section>
 
