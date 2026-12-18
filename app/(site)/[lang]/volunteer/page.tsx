@@ -16,7 +16,7 @@ export default async function Volunteer({ params }: P) {
     >
       <Form endpoint="/api/submit" extra={{ type: "volunteer" }} {...submitText(t)} fields={[
         x.name, x.phone, x.email, x.place,
-        { name: "how", label: t("How would you like to help?", "কীভাবে সাহায্য করতে চান?"), type: "select", options: [
+        { name: "how", label: t("How would you like to help?", "কীভাবে সাহায্য করতে চান?"), type: "multi", required: true, options: [
           { v: "teach", l: t("Teaching", "পড়ানো") }, { v: "health", l: t("Health or first aid", "স্বাস্থ্য বা প্রাথমিক চিকিৎসা") },
           { v: "cook", l: t("Cooking or food", "রান্না বা খাবার") }, { v: "drive", l: t("Transport", "যাতায়াত") },
           { v: "office", l: t("Paperwork or computers", "কাগজের কাজ বা কম্পিউটার") }, { v: "other", l: t("Something else", "অন্য কিছু") } ] },

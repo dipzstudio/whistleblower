@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { api, setToken } from "@/lib/api";
 import Select, { type Opt } from "./Select";
 
-export type Field = { name: string; label: string; type?: "text" | "email" | "tel" | "textarea" | "select" | "password"; options?: Opt[]; required?: boolean; auto?: string };
+export type Field = { name: string; label: string; type?: "text" | "email" | "tel" | "textarea" | "select" | "multi" | "password"; options?: Opt[]; required?: boolean; auto?: string };
 
 type Props = {
   endpoint: string;                 // path on the Worker, e.g. /api/submit
@@ -20,9 +20,9 @@ type Props = {
 };
 
 const M = {
-  en: { req: "Please fill this in", pick: "Please choose one", email: "Enter a valid email address", tel: "Enter a valid phone number", pw: "Use 8 or more characters", choose: "Choose…", sending: "Sending…", again: "Send another", thanks: "Thank you", opt: "(optional)" },
-  hi: { req: "कृपया इसे भरें", pick: "कृपया एक चुनें", email: "मान्य ईमेल पता लिखें", tel: "मान्य फ़ोन नंबर लिखें", pw: "8 या अधिक अक्षर लिखें", choose: "चुनें…", sending: "भेजा जा रहा है…", again: "एक और भेजें", thanks: "धन्यवाद", opt: "(वैकल्पिक)" },
-  bn: { req: "এটি পূরণ করুন", pick: "একটি বেছে নিন", email: "সঠিক ইমেল ঠিকানা লিখুন", tel: "সঠিক ফোন নম্বর লিখুন", pw: "৮ বা তার বেশি অক্ষর দিন", choose: "বেছে নিন…", sending: "পাঠানো হচ্ছে…", again: "আরেকটি পাঠান", thanks: "ধন্যবাদ", opt: "(ঐচ্ছিক)" },
+  en: { nSel: "{n} selected", remove: "Remove", req: "Please fill this in", pick: "Please choose one", email: "Enter a valid email address", tel: "Enter a valid phone number", pw: "Use 8 or more characters", choose: "Choose…", sending: "Sending…", again: "Send another", thanks: "Thank you", opt: "(optional)" },
+  hi: { nSel: "{n} चुने गए", remove: "हटाएँ", req: "कृपया इसे भरें", pick: "कृपया एक चुनें", email: "मान्य ईमेल पता लिखें", tel: "मान्य फ़ोन नंबर लिखें", pw: "8 या अधिक अक्षर लिखें", choose: "चुनें…", sending: "भेजा जा रहा है…", again: "एक और भेजें", thanks: "धन्यवाद", opt: "(वैकल्पिक)" },
+  bn: { nSel: "{n}টি বাছা হয়েছে", remove: "বাদ দিন", req: "এটি পূরণ করুন", pick: "একটি বেছে নিন", email: "সঠিক ইমেল ঠিকানা লিখুন", tel: "সঠিক ফোন নম্বর লিখুন", pw: "৮ বা তার বেশি অক্ষর দিন", choose: "বেছে নিন…", sending: "পাঠানো হচ্ছে…", again: "আরেকটি পাঠান", thanks: "ধন্যবাদ", opt: "(ঐচ্ছিক)" },
 };
 
 export default function Form({ endpoint, extra, wrapData = true, fields, submit, ok, err, errors, redirect, demo }: Props) {
@@ -36,7 +36,7 @@ export default function Form({ endpoint, extra, wrapData = true, fields, submit,
 
   function check(f: Field, v: string): string {
     v = v.trim();
-    if (!v) return f.required ? (f.type === "select" ? m.pick : m.req) : "";
+    if (!v) return f.required ? (f.type === "select" || f.type === "multi" ? m.pick : m.req) : "";
     if (f.type === "email" && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) return m.email;
     if (f.type === "tel" && v.replace(/\D/g, "").length < 8) return m.tel;
     if (f.type === "password" && v.length < 8) return m.pw;
@@ -91,6 +91,9 @@ export default function Form({ endpoint, extra, wrapData = true, fields, submit,
             <textarea id={`f-${f.name}`} name={f.name} rows={4} aria-invalid={!!bad[f.name]} />
           ) : f.type === "select" ? (
             <Select id={`f-${f.name}`} name={f.name} options={f.options ?? []} placeholder={m.choose} invalid={!!bad[f.name]} />
+          ) : f.type === "multi" ? (
+            <Select id={`f-${f.name}`} name={f.name} options={f.options ?? []} placeholder={m.choose} invalid={!!bad[f.name]} multiple
+              countLabel={(c) => m.nSel.replace("{n}", String(c))} removeLabel={m.remove} />
           ) : (
             <input id={`f-${f.name}`} name={f.name} type={f.type ?? "text"} autoComplete={f.auto} aria-invalid={!!bad[f.name]} inputMode={f.type === "tel" ? "tel" : undefined} />
           )}
