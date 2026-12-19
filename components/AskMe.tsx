@@ -151,8 +151,8 @@ export default function AskMe({ lang: siteLang }: { lang: Lang }) {
     if (!open || !window.matchMedia("(max-width: 600px)").matches) return;
     const y = window.scrollY, b = document.body, h = document.documentElement;
     const prev = { pos: b.style.position, top: b.style.top, w: b.style.width, ov: h.style.overflow };
-    b.style.position = "fixed"; b.style.top = `-${y}px`; b.style.width = "100%"; h.style.overflow = "hidden";
-    return () => { b.style.position = prev.pos; b.style.top = prev.top; b.style.width = prev.w; h.style.overflow = prev.ov; window.scrollTo(0, y); };
+    b.style.position = "fixed"; b.style.top = `-${y}px`; b.style.width = "100%"; h.style.overflow = "hidden"; h.classList.add("chat-open");
+    return () => { h.classList.remove("chat-open"); b.style.position = prev.pos; b.style.top = prev.top; b.style.width = prev.w; h.style.overflow = prev.ov; window.scrollTo(0, y); };
   }, [open]);
 
   const langBtns: Btn[] = langs.map((l) => ({ label: LANG_NAME[l], act: "lang:" + l }));

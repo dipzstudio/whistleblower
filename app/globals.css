@@ -506,3 +506,6 @@ label { display: block; font-size: 0.92rem; font-weight: 600; margin-bottom: 0.3
 }
 @keyframes chat-up { from { transform: translateY(28px); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .ask { animation: none !important; } }
+
+/* While the phone chat is open, the page behind it is hidden and cannot be tapped, even if part of it would peek out. */
+@media (max-width: 600px) { html.chat-open { background: #fff; } html.chat-open body > :not(.ask) { visibility: hidden; pointer-events: none; } }
