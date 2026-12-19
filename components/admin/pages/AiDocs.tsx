@@ -13,7 +13,7 @@ const plain = (name: string, raw: string) => (/\.html?$/i.test(name) ? raw.repla
 
 export default function AiDocs({ keys, embedding, onSaved }: { keys: Key[]; embedding: { slot: number; model: string }; onSaved: () => void }) {
   const kb = useApi<{ docs: Doc[]; model: string; chunks: number }>("/api/super/kb");
-  const em = useApi<{ models: { id: string; name: string; ctx: number; free: boolean }[] }>("/api/super/ai/embed-models");
+  const em = useApi<{ models: { id: string; name: string; ctx: number; note?: string; free: boolean }[] }>("/api/super/ai/embed-models");
   const { toast, ask } = useUi();
   const [slot, setSlot] = useState(embedding.slot);
   const [model, setModel] = useState(embedding.model);
@@ -27,10 +27,6 @@ export default function AiDocs({ keys, embedding, onSaved }: { keys: Key[]; embe
   const current = kb.data?.model || embedding.model;
   const stale = docs.filter((d) => d.model !== current);
   const embDirty = slot !== embedding.slot || model !== embedding.model;
-  const groups = useMemo(() => {
-    const m = em.data?.models || [];
-    return [["Free", m.filter((x) => x.free)], ["Paid (billed to your OpenRouter account)", m.filter((x) => !x.free)]] as const;
-  }, [em.data]);
   const known = new Set((em.data?.models || []).map((m) => m.id));
 
   function pick(f: File | undefined) {
@@ -84,7 +80,7 @@ export default function AiDocs({ keys, embedding, onSaved }: { keys: Key[]; embe
         {em.data ? (
           <select aria-label="Embedding model" value={model} onChange={(e) => setModel(e.target.value)}>
             {!known.has(model) && <option value={model}>{model}</option>}
-            {groups.map(([g, list]) => list.length ? <optgroup key={g} label={g}>{list.map((m) => <option key={m.id} value={m.id}>{m.id}{m.ctx ? ` · ${Math.round(m.ctx / 1000)}k` : ""}</option>)}</optgroup> : null)}
+            {(em.data?.models || []).map((m) => <option key={m.id} value={m.id}>{m.name} (free)</option>)}
           </select>
         ) : <input aria-label="Embedding model" value={model} onChange={(e) => setModel(e.target.value)} />}
         <button className="btn primary" onClick={saveModel} disabled={!embDirty || busy === "model"}>Save</button>

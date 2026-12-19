@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { call } from "../api";
 import AiDocs from "./AiDocs";
-import { useApi, useUi, PageHead, Card, Badge, Toggle, Modal, Field, Ic, Skeleton, ErrorBox, dt } from "../ui";
+import { useApi, useUi, PageHead, SubHead, Card, Badge, Toggle, Modal, Field, Ic, Skeleton, ErrorBox, dt } from "../ui";
 
 type Step = { slot: number; model: string };
 type Key = { slot: number; label: string; source: "portal" | "secret" | "none"; last4: string | null; by: string | null; at: string | null };
@@ -19,9 +19,9 @@ const RECOMMENDED: Step[] = [
   { slot: 1, model: "openrouter/free" },
 ];
 
-export default function AiPanel() {
+export default function AiPanel({ embedded = false }: { embedded?: boolean }) {
   const { data, loading, error, reload } = useApi<{ keys: Key[]; features: Feature[]; max_steps: number; embedding: { slot: number; model: string } }>("/api/super/ai");
-  const models = useApi<{ models: { id: string; name: string; ctx: number }[] }>("/api/super/ai/models");
+  const models = useApi<{ models: { id: string; name: string; note?: string; ctx: number }[] }>("/api/super/ai/models");
   const { toast, ask } = useUi();
   const [feat, setFeat] = useState("chat");
   const [chain, setChain] = useState<Step[]>([]);
@@ -39,11 +39,6 @@ export default function AiPanel() {
   }, [f]);
   const dirty = !!f && JSON.stringify({ c: chain, e: on }) !== saved;
 
-  const groups = useMemo(() => {
-    const g: Record<string, { id: string; name: string; ctx: number }[]> = {};
-    (models.data?.models || []).forEach((m) => { const p = m.id.includes("/") ? m.id.split("/")[0] : "other"; (g[p] ||= []).push(m); });
-    return g;
-  }, [models.data]);
   const known = new Set((models.data?.models || []).map((m) => m.id));
   const hasKey = (slot: number) => !!data?.keys.find((k) => k.slot === slot && k.source !== "none");
 
@@ -74,7 +69,7 @@ export default function AiPanel() {
 
   return (
     <>
-      <PageHead icon="spark" title="AI configuration" sub="Model chains, API keys and testing."
+      <SubHead embedded={embedded} icon="spark" title="AI configuration" sub="Model chains, API keys and testing."
         actions={<button className="btn ghost" onClick={() => { reload(); models.reload(); }}><Ic n="refresh" s={16} />Refresh</button>} />
       {error && <ErrorBox msg={error} retry={reload} />}
       {loading && !data ? <Card><Skeleton rows={7} /></Card> : data && (
@@ -121,9 +116,8 @@ export default function AiPanel() {
                       </select>
                       {models.data ? (
                         <select aria-label={`${stepName(i)} model`} value={s.model} onChange={(e) => setStep(i, { model: e.target.value })} disabled={s.slot === 0}>
-                          {s.model && !known.has(s.model) && <option value={s.model}>{s.model}</option>}
-                          {Object.entries(groups).map(([p, list]) => (
-                            <optgroup key={p} label={p}>{list.map((m) => <option key={m.id} value={m.id}>{m.id}{m.ctx ? ` · ${Math.round(m.ctx / 1000)}k` : ""}</option>)}</optgroup>))}
+                          {s.model && !known.has(s.model) && <option value={s.model}>{s.model} (not in the list)</option>}
+                          {(models.data.models || []).map((m) => <option key={m.id} value={m.id}>{m.name}{m.id === "openrouter/free" ? "" : " (free)"}</option>)}
                         </select>
                       ) : <input aria-label={`${stepName(i)} model`} value={s.model} onChange={(e) => setStep(i, { model: e.target.value })} disabled={s.slot === 0} placeholder="provider/model:free" />}
                       <span className="ai-step-r">

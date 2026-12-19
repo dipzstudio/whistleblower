@@ -212,6 +212,11 @@ export function PageHead({ title, sub, actions, icon }: { title: string; sub?: s
     </div>
   );
 }
+// Inside a tabbed page the title is already shown, so only the action buttons are kept.
+export function SubHead({ embedded, ...p }: { embedded?: boolean; title: string; sub?: string; actions?: React.ReactNode; icon?: string }) {
+  if (!embedded) return <PageHead {...p} />;
+  return p.actions ? <div className="sub-head"><p>{p.sub}</p><div className="page-a">{p.actions}</div></div> : null;
+}
 export function Empty({ icon = "inbox", title, text, action }: { icon?: string; title: string; text?: string; action?: React.ReactNode }) {
   return <div className="empty"><span><Ic n={icon} s={26} /></span><h4>{title}</h4>{text && <p>{text}</p>}{action}</div>;
 }

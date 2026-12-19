@@ -191,3 +191,38 @@ body.adm { margin: 0; background: var(--a-bg); color: var(--a-ink); font: 15px/1
   .envlist li { flex-wrap: wrap; row-gap: .25rem; }
   .envlist li .clip { max-width: 100%; flex: 1 1 100%; order: 3; }
 }
+
+/* ---- Tabbed AI page ---- */
+.ai-tab { margin-top: 1.1rem; }
+.sub-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.sub-head p { margin: 0; color: var(--a-mute); max-width: 46rem; }
+
+/* ---- Infrastructure ---- */
+.infra-h { font-size: 1.05rem; margin: 1.8rem 0 .8rem; }
+.infra-status { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; padding: 1.1rem 1.3rem; border-radius: 16px; border: 1px solid; }
+.infra-status.ok { background: #eaf5f1; border-color: #c8e4dc; } .infra-status.warn { background: #fdf1e3; border-color: #f0d7b4; }
+.infra-status-ic { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: #fff; color: #1f6f62; flex: none; }
+.infra-status.warn .infra-status-ic { color: #b8651b; }
+.infra-status > div:nth-child(2) { flex: 1 1 18rem; min-width: 0; } .infra-status b { display: block; font-size: 1.05rem; } .infra-status > div span { color: var(--a-mute); font-size: .92rem; overflow-wrap: anywhere; }
+.infra-nums { display: flex; gap: 1.6rem; } .infra-nums div { text-align: center; } .infra-nums strong { display: block; font-size: 1.35rem; font-family: var(--a-serif, inherit); } .infra-nums span { font-size: .78rem; color: var(--a-mute); }
+.infra-stack { display: grid; gap: .6rem; position: relative; }
+.infra-node { display: grid; grid-template-columns: auto 12rem 1fr; align-items: center; gap: .9rem; background: #fff; border: 1px solid #e8e4d8; border-radius: 14px; padding: .8rem 1rem; }
+.infra-node-ic { width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center; background: #e8f1ef; color: #2b6f68; flex: none; }
+.infra-node b, .infra-links b { display: block; } .infra-node small, .infra-links small, .infra-set small, .infra-tbl small { display: block; color: var(--a-mute); font-size: .82rem; }
+.infra-addr { display: flex; align-items: center; justify-content: flex-end; gap: .4rem; min-width: 0; } .infra-addr code { background: #f4f2ea; padding: .3rem .6rem; border-radius: 8px; font-size: .84rem; overflow-wrap: anywhere; min-width: 0; }
+.infra-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); gap: 1rem; align-items: start; }
+.infra-set { list-style: none; margin: 0; padding: 0; display: grid; }
+.infra-set li { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; padding: .75rem 0; border-bottom: 1px solid #efece3; } .infra-set li:last-child { border-bottom: 0; }
+.infra-set code { font-size: .84rem; font-weight: 600; background: none; padding: 0; overflow-wrap: anywhere; } .infra-set p { margin: .15rem 0 0; color: var(--a-mute); font-size: .86rem; } .infra-set li > :last-child { flex: none; }
+.infra-set small { margin-top: .2rem; overflow-wrap: anywhere; }
+.infra-tables { display: grid; grid-template-columns: repeat(auto-fill, minmax(13.5rem, 1fr)); gap: .7rem; }
+.infra-tbl { position: relative; overflow: hidden; background: #fff; border: 1px solid #e8e4d8; border-radius: 14px; padding: .85rem 1rem 1.1rem; display: flex; justify-content: space-between; align-items: flex-start; gap: .6rem; }
+.infra-tbl strong { font-size: 1.4rem; font-family: var(--a-serif, inherit); } .infra-tbl i { position: absolute; left: 0; bottom: 0; height: 4px; background: #2f7d78; border-radius: 0 4px 0 0; }
+.infra-more { margin: .8rem 0 0; }
+.infra-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: .7rem; }
+.infra-links a { display: flex; align-items: center; gap: .8rem; background: #fff; border: 1px solid #e8e4d8; border-radius: 14px; padding: .8rem 1rem; color: inherit; text-decoration: none; transition: border-color .15s, transform .15s; } .infra-links a > div { flex: 1; min-width: 0; } .infra-links a:hover { border-color: #2f7d78; transform: translateY(-1px); }
+@media (max-width: 720px) {
+  .infra-node { grid-template-columns: auto 1fr; } .infra-addr { grid-column: 1 / -1; justify-content: flex-start; }
+  .infra-nums { width: 100%; justify-content: space-between; } .infra-groups { grid-template-columns: 1fr; }
+}
+.copy-btn { border: 0; background: transparent; color: var(--a-mute); width: 30px; height: 30px; border-radius: 8px; cursor: pointer; display: grid; place-items: center; flex: none; } .copy-btn:hover { background: #eeeadf; color: #1d4f49; }

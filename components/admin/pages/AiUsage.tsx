@@ -1,7 +1,7 @@
 "use client";
 // AI usage: requests, tokens, speed and failures, from the ai_usage log.
 import { useMemo, useState } from "react";
-import { useApi, PageHead, Card, Stat, Bars, BarList, Badge, Segment, DataTable, Ic, Skeleton, ErrorBox, days, dayKey, dt, csv, type Col } from "../ui";
+import { useApi, PageHead, SubHead, Card, Stat, Bars, BarList, Badge, Segment, DataTable, Ic, Skeleton, ErrorBox, days, dayKey, dt, csv, type Col } from "../ui";
 
 type Row = { created_at: string; feature: string; source: string; key_slot: number | null; model: string; attempt: number | null; ok: boolean; status: number | null; tokens_in: number; tokens_out: number; ms: number | null; error: string | null; actor: string | null };
 const FEATURE: Record<string, string> = { chat: "Website chat", test: "Tests", embed: "Embeddings" };
@@ -33,7 +33,7 @@ function Donut({ items }: { items: [string, number][] }) {
   );
 }
 
-export default function AiUsage() {
+export default function AiUsage({ embedded = false }: { embedded?: boolean }) {
   const [range, setRange] = useState("30");
   const { data, loading, error, reload } = useApi<{ rows: Row[]; capped: boolean }>(`/api/super/ai/usage?days=${range}`);
   const [mode, setMode] = useState("overall");
@@ -72,7 +72,7 @@ export default function AiUsage() {
 
   return (
     <>
-      <PageHead icon="pulse" title="AI usage" sub="AI requests, tokens, speed and failures."
+      <SubHead embedded={embedded} icon="pulse" title="AI usage" sub="AI requests, tokens, speed and failures."
         actions={<><button className="btn ghost" onClick={() => csv("ai-usage", rows.map((r) => ({ time: r.created_at, feature: r.feature, source: r.source, key: r.key_slot, model: r.model, attempt: r.attempt, ok: r.ok, status: r.status, tokens_in: r.tokens_in, tokens_out: r.tokens_out, ms: r.ms, user: who(r), error: r.error })))} disabled={!rows.length}><Ic n="download" s={16} />Export CSV</button><button className="btn ghost" onClick={reload}><Ic n="refresh" s={16} />Refresh</button></>} />
       <div className="usage-bar">
         <Segment options={[{ v: "overall", l: "Overall" }, { v: "detailed", l: "Detailed" }]} value={mode} onChange={(v) => { setMode(v); setView(v === "detailed" ? "both" : "chart"); }} />

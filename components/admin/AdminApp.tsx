@@ -12,8 +12,7 @@ import Helper from "./pages/Helper";
 import Health from "./pages/Health";
 import Testing from "./pages/Testing";
 import Payments from "./pages/Payments";
-import AiPanel from "./pages/AiPanel";
-import AiUsage from "./pages/AiUsage";
+import AiHub from "./pages/AiHub";
 import Team from "./pages/Team";
 import Audit from "./pages/Audit";
 import Infra from "./pages/Infra";
@@ -37,8 +36,7 @@ const PLATFORM: Item[] = [
   { id: "health", label: "Health and uptime", icon: "pulse", sup: true, keywords: "status availability monitoring" },
   { id: "testing", label: "Testing lab", icon: "flask", sup: true, keywords: "test diagnose check" },
   { id: "payments", label: "Payments", icon: "card", sup: true, keywords: "gateway razorpay integration" },
-  { id: "ai", label: "AI configuration", icon: "spark", sup: true, keywords: "openrouter model keys nvidia fallback chain" },
-  { id: "ai-usage", label: "AI usage", icon: "pulse", sup: true, keywords: "tokens requests failures speed report" },
+  { id: "ai", label: "AI", icon: "spark", sup: true, keywords: "configuration usage openrouter model keys nvidia fallback chain tokens requests failures speed report documents" },
   { id: "team", label: "Team and security", icon: "shield", sup: true, keywords: "admins passwords roles" },
   { id: "audit", label: "Audit log", icon: "list", sup: true, keywords: "history changes who" },
   { id: "infra", label: "Infrastructure", icon: "server", sup: true, keywords: "database env variables tables" },
@@ -184,8 +182,8 @@ function Portal({ me, onOut }: { me: Me; onOut: () => void }) {
       case "health": return <Health />;
       case "testing": return <Testing />;
       case "payments": return <Payments />;
-      case "ai": return <AiPanel />;
-      case "ai-usage": return <AiUsage />;
+      case "ai": return <AiHub />;
+      case "ai-usage": return <AiHub start="usage" />;
       case "team": return <Team />;
       case "audit": return <Audit />;
       case "infra": return <Infra />;

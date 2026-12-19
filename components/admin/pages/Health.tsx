@@ -23,7 +23,7 @@ export default function Health() {
     if (r.ok) { setD(r.data); setAt(new Date()); } else setErr(r.status === 0 ? "The API did not answer. That itself is the finding: the Worker may be down." : "Could not run the checks.");
   }
   useEffect(() => { run(); }, []);
-  useEffect(() => { if (!auto) return; const t = setInterval(run, 60000); return () => clearInterval(t); }, [auto]);
+  useEffect(() => { if (!auto) return; const t = setInterval(run, 30 * 60000); return () => clearInterval(t); }, [auto]);
 
   const hist: any[] = useMemo(() => [...(d?.history || [])].reverse().slice(-60), [d]);
   const uptime = hist.length ? Math.round((hist.filter((h) => h.ok).length / hist.length) * 1000) / 10 : null;
@@ -33,7 +33,7 @@ export default function Health() {
   return (
     <>
       <PageHead icon="pulse" title="Health and uptime" sub="Live checks of everything the website depends on. Every run is saved to build the history below."
-        actions={<><label className="inline-toggle"><Toggle on={auto} onChange={setAuto} label="Check every minute" /><span>Check every minute</span></label><button className="btn primary" onClick={run} disabled={busy}><span className={busy ? "spin-i" : ""}><Ic n="refresh" s={16} /></span>Run checks now</button></>} />
+        actions={<><label className="inline-toggle"><Toggle on={auto} onChange={setAuto} label="Check every 30 minutes" /><span>Check every 30 minutes</span></label><button className="btn primary" onClick={run} disabled={busy}><span className={busy ? "spin-i" : ""}><Ic n="refresh" s={16} /></span>Run checks now</button></>} />
       {err && <ErrorBox msg={err} retry={run} />}
       {!checks ? <Card><Skeleton rows={6} /></Card> : (
         <>
