@@ -44,8 +44,8 @@ function BrandIcon({ k, size }: { k: "call" | "wa" | "fb"; size: number }) {
       </defs>
       <g clipPath={`url(#c${id})`}>
         <rect width="64" height="64" fill={`url(#g${id})`} />
-        {k === "call" && <><path d={HANDSET} fill="#fff" transform="translate(-1.5 3.500) scale(1.080)" /><path d="M35 14.500a16 16 0 0 1 14.500 14.500" fill="none" stroke="#fff" strokeWidth="4.200" strokeLinecap="round" /><path d="M35 22.500a8 8 0 0 1 6.500 6.500" fill="none" stroke="#fff" strokeWidth="4.200" strokeLinecap="round" /></>}
-        {k === "wa" && <><path d="M32 8.500a23 23 0 0 1 0 46 23 23 0 0 1-11-2.800L9 55.500l3.700-11A23 23 0 0 1 32 8.500z" fill="none" stroke="#fff" strokeWidth="4.200" strokeLinejoin="round" /><path d={HANDSET} fill="#fff" transform="translate(7.500 6.500) scale(.76)" /></>}
+        {k === "call" && <><path d={HANDSET} fill="#fff" transform="translate(-15 -8) scale(1.350)" /><path d="M33 11a20 20 0 0 1 20 20" fill="none" stroke="#fff" strokeWidth="4.200" strokeLinecap="round" /><path d="M33 21a10 10 0 0 1 10 10" fill="none" stroke="#fff" strokeWidth="4.200" strokeLinecap="round" /></>}
+        {k === "wa" && <><path d="M32 8.500a23 23 0 0 1 0 46 23 23 0 0 1-11-2.800L9 55.500l3.700-11A23 23 0 0 1 32 8.500z" fill="none" stroke="#fff" strokeWidth="4.200" strokeLinejoin="round" /><path d={HANDSET} fill="#fff" transform="translate(4.800 2.600) scale(.85)" /></>}
         {k === "fb" && <path d="M35.500 70V39.500h8.200l1.300-10h-9.500v-6.400c0-2.900.8-4.800 4.900-4.800h5.200v-9c-.9-.1-4-.4-7.600-.4-7.500 0-12.700 4.600-12.700 13v7.600h-8.500v10h8.500V70h10.200z" fill="#fff" />}
       </g>
     </svg>
