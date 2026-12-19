@@ -87,7 +87,7 @@ export default function AiPanel() {
                     <b>{k.label}</b>
                     <span>
                       {k.source === "portal" ? <>Saved in the portal, ends in <code>{k.last4}</code> · {k.by} · {dt(k.at)}</>
-                        : k.source === "secret" ? <>Set as a Cloudflare secret{k.slot === 1 ? " (OPENROUTER_API_KEY1)" : ` (OPENROUTER_API_KEY${k.slot})`}</>
+                        : k.source === "secret" ? <>Set as a Cloudflare secret{k.slot === 1 ? " (OPENROUTER_API_KEY)" : ` (OPENROUTER_API_KEY${k.slot - 1})`}</>
                         : "Not set"}
                     </span>
                   </div>
