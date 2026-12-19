@@ -485,3 +485,24 @@ label { display: block; font-size: 0.92rem; font-weight: 600; margin-bottom: 0.3
 /* Chat bubbles: long messages (even without spaces) wrap inside the bubble, and line breaks are kept. */
 .ask .me, .ask .bot { overflow-wrap: anywhere; word-break: break-word; min-width: 0; }
 .ask .me { white-space: pre-wrap; text-align: left; box-sizing: border-box; }
+
+/* Phones: the support chat is a full screen that always matches the visible area (above the keyboard when it is open).
+   Nothing of the page behind it shows, and nothing below it. Desktop is unchanged. */
+@media (max-width: 600px) {
+  html:has(.ask), body:has(.ask) { overscroll-behavior: none; }
+  .ask, .ask.kb {
+    position: fixed; left: 0; right: 0; bottom: auto; top: var(--vt, 0px); width: 100%; max-width: none;
+    height: var(--vvh, 100vh); height: var(--vvh, 100dvh); max-height: none;
+    border: 0; border-radius: 0; box-shadow: none; background: #fff; z-index: 2000;
+    animation: chat-up .24s cubic-bezier(.2, .8, .2, 1) both; touch-action: manipulation; overscroll-behavior: none;
+  }
+  .ask header { padding: max(.7rem, env(safe-area-inset-top)) 1rem .7rem; flex: none; }
+  .ask .log { overscroll-behavior: contain; touch-action: pan-y; min-height: 0; }
+  .ask form { flex: none; }
+  .ask .ask-note { flex: none; padding-bottom: max(.5rem, env(safe-area-inset-bottom)); }
+  .ask.kb .ask-note { display: none; }
+  .ask.kb header { padding-top: .5rem; padding-bottom: .5rem; }
+  .ask.kb header .who span { display: none; }
+}
+@keyframes chat-up { from { transform: translateY(28px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .ask { animation: none !important; } }

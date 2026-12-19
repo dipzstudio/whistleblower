@@ -191,13 +191,13 @@ export default function AskMe({ lang: siteLang }: { lang: Lang }) {
     const fit = () => {
       const el = sheet.current; if (!el) return;
       const kb = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
-      el.style.setProperty("--kb", kb + "px");
+      el.style.setProperty("--vt", Math.round(vv.offsetTop) + "px");
       el.style.setProperty("--vvh", Math.round(vv.height) + "px");
       el.classList.toggle("kb", kb > 80);
       if (kb > 80) requestAnimationFrame(() => log.current?.scrollTo({ top: log.current.scrollHeight }));
     };
-    fit(); vv.addEventListener("resize", fit); vv.addEventListener("scroll", fit);
-    return () => { vv.removeEventListener("resize", fit); vv.removeEventListener("scroll", fit); };
+    fit(); vv.addEventListener("resize", fit); vv.addEventListener("scroll", fit); window.addEventListener("orientationchange", fit);
+    return () => { vv.removeEventListener("resize", fit); vv.removeEventListener("scroll", fit); window.removeEventListener("orientationchange", fit); };
   }, [open]);
   useEffect(() => {
     const k = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
