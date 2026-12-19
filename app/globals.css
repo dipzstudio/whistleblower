@@ -521,3 +521,10 @@ label { display: block; font-size: 0.92rem; font-weight: 600; margin-bottom: 0.3
 .ci-wa.off .ci-dot, .contact-btns.compact .ci-wa.off .ci-dot { background: #25d366; }
 .ci-fb.off .ci-dot, .contact-btns.compact .ci-fb.off .ci-dot { background: #1877f2; }
 .ci.off .ci-lbl { color: inherit; } .contact-btns.compact .ci.off .ci-lbl { color: #cfe3df; }
+
+/* Icons are now drawn as round app icons, so the dot is just a frame with a soft shadow. */
+.ci .ci-dot, .contact-btns.compact .ci .ci-dot, .contact-btns.compact .ci.off .ci-dot, .ci-call .ci-dot, .ci-wa .ci-dot, .ci-fb .ci-dot,
+.ci-call.off .ci-dot, .ci-wa.off .ci-dot, .ci-fb.off .ci-dot { background: transparent !important; width: auto; height: auto; display: block; line-height: 0; border-radius: 50%; color: inherit; }
+.ci .ci-dot svg { display: block; border-radius: 50%; box-shadow: 0 6px 14px rgba(35, 50, 58, .22); }
+.contact-btns.compact .ci .ci-dot svg { box-shadow: 0 3px 8px rgba(0, 0, 0, .3); }
+.contact-btns.compact .ci { width: 4.4rem; }

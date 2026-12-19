@@ -1,6 +1,6 @@
 "use client";
 // Small pieces of the public pages that show content saved in the admin portal, falling back to the built-in text.
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { ORG, type Lang } from "@/lib/i18n";
 import { useSite, tx, live, contact, callLink, waLink, fbLink } from "@/lib/site";
 
@@ -31,11 +31,26 @@ const NOT_SET: Record<"call" | "wa" | "fb", Record<Lang, (org: string) => string
 const LABEL: Record<"call" | "wa" | "fb", Record<Lang, string>> = {
   call: { en: "Call", bn: "ফোন", hi: "कॉल" }, wa: { en: "WhatsApp", bn: "হোয়াটসঅ্যাপ", hi: "व्हाट्सऐप" }, fb: { en: "Facebook", bn: "ফেসবুক", hi: "फ़ेसबुक" },
 };
-const SVG = {
-  call: <path d="M6.6 3.5h3l1.5 4-2 1.3a11 11 0 0 0 5.1 5.1l1.3-2 4 1.5v3a2 2 0 0 1-2.200 2A16 16 0 0 1 4.600 5.700 2 2 0 0 1 6.600 3.500z" />,
-  wa: <path d="M12 3.200a8.800 8.800 0 0 0-7.500 13.300L3.200 20.800l4.400-1.200A8.800 8.800 0 1 0 12 3.200zm4.600 12.300c-.2.600-1.200 1.100-1.700 1.200-.5.100-1 .1-3.200-.8-2.600-1.100-4.200-3.700-4.400-3.900-.1-.2-1-1.300-1-2.500s.6-1.800.9-2c.2-.2.5-.3.700-.3h.5c.2 0 .4 0 .6.500l.8 1.900c.1.200.1.400 0 .5l-.3.500-.4.400c-.1.200-.3.300-.1.600.2.300.7 1.200 1.600 1.900 1.100 1 2 1.300 2.300 1.400.3.100.4.100.6-.1l.8-1c.2-.2.400-.2.600-.1l1.900.9c.2.100.4.200.4.300.1.100.1.600-.1 1.200z" fill="currentColor" stroke="none" />,
-  fb: <path d="M14 8.500V7c0-.7.2-1.100 1.200-1.100H17V3h-2.600C11.700 3 10.500 4.600 10.500 6.800v1.700H8.200V11.500h2.300V21H14v-9.500h2.600l.4-3z" fill="currentColor" stroke="none" />,
-};
+// Round app-style icons drawn here (no image files). All three share one size and a gradient fill, with the white symbol filling the circle.
+const HANDSET = "M24.600 19.800c.9-.9 2.200-.9 3 .1l2.700 3.400c.6.8.6 1.900 0 2.600l-1.300 1.500c1.600 3.100 4.100 5.600 7.200 7.200l1.500-1.300c.7-.6 1.800-.6 2.600 0l3.400 2.700c1 .8 1 2.100.1 3l-1.800 1.800c-1.600 1.600-4 2.200-6.200 1.500-9.500-3-16.100-9.600-18.800-18.500-.7-2.300-.1-4.700 1.600-6.400z";
+function BrandIcon({ k, size }: { k: "call" | "wa" | "fb"; size: number }) {
+  const id = useId().replace(/[^a-zA-Z0-9]/g, "");
+  const grad = { call: ["#5fb9fb", "#2a86e6"], wa: ["#6bff86", "#1eae3a"], fb: ["#4b7cf3", "#2a2fb4"] }[k];
+  return (
+    <svg viewBox="0 0 64 64" width={size} height={size} aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id={`g${id}`} x1="0.15" y1="0" x2="0.85" y2="1"><stop offset="0" stopColor={grad[0]} /><stop offset="1" stopColor={grad[1]} /></linearGradient>
+        <clipPath id={`c${id}`}><circle cx="32" cy="32" r="32" /></clipPath>
+      </defs>
+      <g clipPath={`url(#c${id})`}>
+        <rect width="64" height="64" fill={`url(#g${id})`} />
+        {k === "call" && <><path d={HANDSET} fill="#fff" transform="translate(-1.5 3.500) scale(1.080)" /><path d="M35 14.500a16 16 0 0 1 14.500 14.500" fill="none" stroke="#fff" strokeWidth="4.200" strokeLinecap="round" /><path d="M35 22.500a8 8 0 0 1 6.500 6.500" fill="none" stroke="#fff" strokeWidth="4.200" strokeLinecap="round" /></>}
+        {k === "wa" && <><path d="M32 8.500a23 23 0 0 1 0 46 23 23 0 0 1-11-2.800L9 55.500l3.700-11A23 23 0 0 1 32 8.500z" fill="none" stroke="#fff" strokeWidth="4.200" strokeLinejoin="round" /><path d={HANDSET} fill="#fff" transform="translate(7.500 6.500) scale(.76)" /></>}
+        {k === "fb" && <path d="M35.500 70V39.500h8.200l1.300-10h-9.500v-6.400c0-2.900.8-4.800 4.900-4.800h5.200v-9c-.9-.1-4-.4-7.600-.4-7.500 0-12.700 4.600-12.700 13v7.600h-8.500v10h8.500V70h10.200z" fill="#fff" />}
+      </g>
+    </svg>
+  );
+}
 
 // Call, WhatsApp and Facebook buttons. A missing detail shows a short message that disappears after 5 seconds.
 export function ContactButtons({ lang, compact = false }: { lang: Lang; compact?: boolean }) {
@@ -54,7 +69,7 @@ export function ContactButtons({ lang, compact = false }: { lang: Lang; compact?
     <div className={`contact-btns${compact ? " compact" : ""}`}>
       <ul className="contact-ic">
         {items.map(({ k, href }) => {
-          const inner = (<><span className="ci-dot"><svg viewBox="0 0 24 24" width={compact ? 22 : 26} height={compact ? 22 : 26} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{SVG[k]}</svg></span><span className="ci-lbl">{LABEL[k][lang]}</span></>);
+          const inner = (<><span className="ci-dot"><BrandIcon k={k} size={compact ? 46 : 62} /></span><span className="ci-lbl">{LABEL[k][lang]}</span></>);
           return (
             <li key={k}>
               {href
