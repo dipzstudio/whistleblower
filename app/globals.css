@@ -443,3 +443,28 @@ label { display: block; font-size: 0.92rem; font-weight: 600; margin-bottom: 0.3
 .site-banner button { position: absolute; right: .5rem; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; border: 0; border-radius: 50%; background: rgba(255,255,255,.18); color: #fff; font-size: 1.2rem; line-height: 1; cursor: pointer; }
 .site-banner button:hover { background: rgba(255,255,255,.3); }
 .amt-note { margin: -.2rem 0 1rem; }
+
+/* Support chat: no focus ring on the message box, and the sheet follows the on-screen keyboard. */
+.ask form input, .ask form input:focus, .ask form input:focus-visible { outline: none; box-shadow: none; border: 0; -webkit-tap-highlight-color: transparent; border-radius: 0; background: #fff; }
+.ask form:focus-within { border-top-color: var(--rule); }
+.ask .ask-note { text-align: center; padding: 0.3rem 0.9rem 0.5rem; }
+@media (max-width: 600px) {
+  .ask { bottom: var(--kb, 0px); height: min(88vh, 720px, var(--vvh, 100vh)); height: min(88dvh, 720px, var(--vvh, 100dvh)); }
+  .ask.kb { height: var(--vvh); border-radius: 0; }
+  .ask.kb .ask-note { display: none; }
+  .ask.kb header { padding-top: .45rem; padding-bottom: .45rem; }
+  .ask.kb header .who span { display: none; }
+}
+
+/* Contact page: call, WhatsApp and Facebook buttons */
+.contact-ic { list-style: none; margin: 0 0 .4rem; padding: 0; display: flex; gap: 1rem; flex-wrap: wrap; }
+.contact-ic .ci { display: flex; flex-direction: column; align-items: center; gap: .45rem; width: 5.2rem; text-decoration: none; color: var(--ink); font: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+.ci-dot { width: 60px; height: 60px; border-radius: 50%; display: grid; place-items: center; color: #fff; transition: transform .18s, box-shadow .18s; box-shadow: 0 6px 14px rgba(35, 50, 58, .16); }
+.ci-call .ci-dot { background: #2f7d78; } .ci-wa .ci-dot { background: #25a05a; } .ci-fb .ci-dot { background: #1f6fe0; }
+.ci:hover .ci-dot { transform: translateY(-2px) scale(1.05); } .ci:active .ci-dot { transform: scale(.95); }
+.ci-lbl { font-weight: 600; font-size: .9rem; text-align: center; }
+.ci.off .ci-dot { background: #cfd6d6; box-shadow: none; } .ci.off .ci-lbl { color: var(--muted, #6b7578); }
+.ci:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 12px; }
+.ci-msg { min-height: 1.4rem; margin: .2rem 0 .8rem; padding: 0; font-size: .92rem; color: #8a4b12; }
+.ci-msg:empty { min-height: 0; margin: 0; }
+.contact-lines { margin: 0; }

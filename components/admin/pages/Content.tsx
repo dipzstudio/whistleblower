@@ -64,14 +64,15 @@ function Banner({ all }: P) {
   );
 }
 function Contact({ all }: P) {
-  const s = useSetting(all, "contact", { phone: "", email: "", whatsapp: "", hours: e3() });
+  const s = useSetting(all, "contact", { phone: "", email: "", whatsapp: "", facebook: "", hours: e3() });
   const v = s.val;
   return (
-    <Pane title="Contact details" sub="Shown on the Contact page, in the footer and in the support chat.">
+    <Pane title="Contact details" sub="Shown on the Contact page (Call, WhatsApp and Facebook buttons), in the footer and in the support chat. A button with nothing saved tells visitors it is not set up yet.">
       <div className="form-grid">
         <Field label="Phone"><input value={v.phone || ""} onChange={(e) => s.set({ ...v, phone: e.target.value })} inputMode="tel" /></Field>
         <Field label="Email"><input value={v.email || ""} onChange={(e) => s.set({ ...v, email: e.target.value })} inputMode="email" /></Field>
-        <Field label="WhatsApp number" hint="Optional. With country code."><input value={v.whatsapp || ""} onChange={(e) => s.set({ ...v, whatsapp: e.target.value })} inputMode="tel" /></Field>
+        <Field label="WhatsApp number" hint="With country code, for example +91 98300 12345. Opens WhatsApp on a visitor's phone. Leave empty if you do not use it."><input value={v.whatsapp || ""} onChange={(e) => s.set({ ...v, whatsapp: e.target.value })} inputMode="tel" placeholder="+91 98300 12345" /></Field>
+        <Field label="Facebook page or profile" hint="Paste the page link, or just its name, for example facebook.com/yourpage. Opens the Facebook app on a visitor's phone. Leave empty if you do not use it."><input value={v.facebook || ""} onChange={(e) => s.set({ ...v, facebook: e.target.value })} placeholder="https://www.facebook.com/yourpage" /></Field>
       </div>
       <Multi label="Opening hours" v={v.hours} on={(h) => s.set({ ...v, hours: h })} />
       <SaveBar s={s} />

@@ -21,7 +21,7 @@ const S: Record<Lang, { title: string; sub: string; confirm: string; menuQ: stri
     main: "Main menu", change: "Change language", close: "Close", send: "Send",
     ph: "Type your question", thinking: "Looking it up…", err: "Sorry, something went wrong. Please call us.",
     see: "Open this page →", typeFirst: "Choose a language first",
-    note: "Chats are saved with your approximate location and device type so we can help better. Please do not share passwords or bank details.",
+    note: "For your security, please do not share passwords or bank details.",
   },
   hi: {
     title: "पूछिए", sub: "स्वचालित सहायक। ज़रूरी हो तो फ़ोन करें।",
@@ -29,7 +29,7 @@ const S: Record<Lang, { title: string; sub: string; confirm: string; menuQ: stri
     main: "मुख्य मेन्यू", change: "भाषा बदलें", close: "बंद करें", send: "भेजें",
     ph: "अपना प्रश्न लिखें", thinking: "खोज रहे हैं…", err: "माफ़ कीजिए, कुछ गड़बड़ हो गई। कृपया फ़ोन करें।",
     see: "यह पेज खोलें →", typeFirst: "पहले भाषा चुनें",
-    note: "बेहतर मदद के लिए चैट आपके अनुमानित स्थान और डिवाइस के प्रकार के साथ सहेजी जाती है। कृपया पासवर्ड या बैंक की जानकारी न भेजें।",
+    note: "आपकी सुरक्षा के लिए, कृपया पासवर्ड या बैंक की जानकारी साझा न करें।",
   },
   bn: {
     title: "জিজ্ঞাসা করুন", sub: "স্বয়ংক্রিয় সহকারী। জরুরি হলে ফোন করুন।",
@@ -37,7 +37,7 @@ const S: Record<Lang, { title: string; sub: string; confirm: string; menuQ: stri
     main: "প্রধান মেনু", change: "ভাষা বদলান", close: "বন্ধ করুন", send: "পাঠান",
     ph: "আপনার প্রশ্ন লিখুন", thinking: "খুঁজে দেখছি…", err: "দুঃখিত, কিছু সমস্যা হয়েছে। অনুগ্রহ করে ফোন করুন।",
     see: "এই পাতাটি খুলুন →", typeFirst: "আগে ভাষা বেছে নিন",
-    note: "ভালোভাবে সাহায্য করার জন্য চ্যাটটি আপনার আনুমানিক অবস্থান ও ডিভাইসের ধরনসহ সংরক্ষিত হয়। অনুগ্রহ করে পাসওয়ার্ড বা ব্যাংকের তথ্য পাঠাবেন না।",
+    note: "আপনার নিরাপত্তার জন্য, অনুগ্রহ করে পাসওয়ার্ড বা ব্যাংকের তথ্য শেয়ার করবেন না।",
   },
 };
 
@@ -183,7 +183,22 @@ export default function AskMe({ lang: siteLang }: { lang: Lang }) {
   useEffect(() => { if (open) setHint(false); }, [open]);
   useEffect(() => { log.current?.scrollTo({ top: log.current.scrollHeight, behavior: "smooth" }); }, [msgs, busy]);
   useEffect(() => { if (open) requestAnimationFrame(() => log.current?.scrollTo({ top: log.current.scrollHeight })); }, [open]);
-  useEffect(() => { if (open && cl) input.current?.focus(); }, [open, cl]);
+  // The keyboard must open only when the visitor taps the box. On a phone, keep the sheet exactly above the keyboard so no blank strip shows.
+  const sheet = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!open || !vv) return;
+    const fit = () => {
+      const el = sheet.current; if (!el) return;
+      const kb = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+      el.style.setProperty("--kb", kb + "px");
+      el.style.setProperty("--vvh", Math.round(vv.height) + "px");
+      el.classList.toggle("kb", kb > 80);
+      if (kb > 80) requestAnimationFrame(() => log.current?.scrollTo({ top: log.current.scrollHeight }));
+    };
+    fit(); vv.addEventListener("resize", fit); vv.addEventListener("scroll", fit);
+    return () => { vv.removeEventListener("resize", fit); vv.removeEventListener("scroll", fit); };
+  }, [open]);
   useEffect(() => {
     const k = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
     window.addEventListener("keydown", k);
@@ -243,7 +258,7 @@ export default function AskMe({ lang: siteLang }: { lang: Lang }) {
     );
 
   return (
-    <section className="ask" role="dialog" aria-label={s.title}>
+    <section className="ask" ref={sheet} role="dialog" aria-label={s.title}>
       <header>
         <div className="who">
           <span className="face"><Robot size={24} /></span>
@@ -272,7 +287,7 @@ export default function AskMe({ lang: siteLang }: { lang: Lang }) {
         {busy && <div className="bot typing" aria-label={s.thinking}><span /><span /><span /></div>}
       </div>
       <form onSubmit={(e) => { e.preventDefault(); send(text); }}>
-        <input ref={input} value={text} onChange={(e) => setText(e.target.value)} placeholder={cl ? s.ph : s.typeFirst} aria-label={cl ? s.ph : s.typeFirst} maxLength={500} disabled={!cl} />
+        <input ref={input} type="text" inputMode="text" enterKeyHint="send" autoComplete="off" autoCapitalize="sentences" spellCheck={false} value={text} onChange={(e) => setText(e.target.value)} placeholder={cl ? s.ph : s.typeFirst} aria-label={cl ? s.ph : s.typeFirst} maxLength={500} disabled={!cl} />
         <button disabled={busy || !cl || !text.trim()}>{s.send}</button>
       </form>
       <p className="ask-note">{s.note}</p>
