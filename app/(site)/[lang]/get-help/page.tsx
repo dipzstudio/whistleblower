@@ -1,6 +1,7 @@
 import { getLang, type P } from "@/lib/page";
 import { f, submitText } from "@/lib/forms";
 import { PHONE } from "@/lib/i18n";
+import { LiveText } from "@/components/Live";
 import Form from "@/components/Form";
 import FormPage from "@/components/FormPage";
 
@@ -18,7 +19,7 @@ export default async function GetHelp({ params }: P) {
         <>
           <div className="warn">
             <b>{t("If a child is in danger right now,", "কোনো শিশু এখনই বিপদে থাকলে,")}</b>{" "}
-            {lang === "hi" ? `पहले चाइल्डलाइन 1098 या पुलिस 112 को फ़ोन करें, फिर हमें ${PHONE} पर।` : t(`call Childline 1098 or police 112 first, then us on ${PHONE}.`, `আগে চাইল্ডলাইন ১০৯৮ বা পুলিশ ১১২-এ ফোন করুন, তারপর আমাদের ${PHONE}-এ।`)}
+            <LiveText text={lang === "hi" ? `पहले चाइल्डलाइन 1098 या पुलिस 112 को फ़ोन करें, फिर हमें ${PHONE} पर।` : t(`call Childline 1098 or police 112 first, then us on ${PHONE}.`, `আগে চাইল্ডলাইন ১০৯৮ বা পুলিশ ১১২-এ ফোন করুন, তারপর আমাদের ${PHONE}-এ।`)} />
           </div>
           <h3 style={{ marginTop: "2rem" }}>{t("What happens next", "এরপর কী হয়")}</h3>
           <ol className="steps">

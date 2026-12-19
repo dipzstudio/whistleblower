@@ -3,6 +3,7 @@
 import { KB, retrieve } from "./kb";
 import { api } from "./api";
 import { PHONE, EMAIL, type Lang } from "./i18n";
+import { loadSite, live, tx, type Site } from "./site";
 
 const DANGER = /(abus|beat|hit(ting)?|hurt|rape|traffick|kidnap|danger|emergency|suicide|kill|violence|নির্যাতন|মারধর|মারছে|ধর্ষণ|পাচার|অপহরণ|বিপদ|জরুরি|আত্মহত্যা|হিংসা)/i;
 
@@ -21,42 +22,47 @@ const FALLBACK: Record<Lang, string> = {
   bn: `দুঃখিত, এই মুহূর্তে এ বিষয়ে আমাদের কাছে উত্তর নেই। অনুগ্রহ করে আমাদের সঙ্গে যোগাযোগ করুন, আমরা খুশি হয়ে সাহায্য করব:\nফোন: ${PHONE}\nইমেল: ${EMAIL}`,
   hi: `माफ़ कीजिए, इस समय हमारे पास इसका उत्तर नहीं है। आप हमसे संपर्क कर सकते हैं, हमें खुशी से मदद करेंगे:\nफ़ोन: ${PHONE}\nईमेल: ${EMAIL}`,
 };
-let custom: Partial<Record<Lang, string>> | null | undefined;
-async function fallbackText(l: Lang): Promise<string> {
-  if (custom === undefined) {
-    const r = await api("/api/settings");
-    const v = r.ok ? r.data.chat_fallback : null;
-    custom = v && typeof v === "object" ? v : null;
-  }
-  const t = custom?.[l];
-  return typeof t === "string" && t.trim() ? t.trim() : FALLBACK[l];
+async function fallbackText(l: Lang, site: Site): Promise<string> {
+  const t = site.chat_fallback?.[l];
+  return live(typeof t === "string" && t.trim() ? t.trim() : FALLBACK[l]);
+}
+
+// Saved questions and answers (Site content > Questions and answers) that share at least two words with the visitor's question.
+const words = (x: string) => x.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w.length >= 3);
+function faqMatches(q: string, site: Site, l: Lang) {
+  const qw = new Set(words(q));
+  return (site.faq || []).map((f) => ({ q: tx(f.q, l), a: tx(f.a, l) })).filter((f) => f.q && f.a)
+    .map((f) => ({ ...f, score: words(f.q + " " + f.a).filter((w, i, a) => a.indexOf(w) === i && qw.has(w)).length }))
+    .filter((f) => f.score >= 2).sort((x, y) => y.score - x.score).slice(0, 3);
 }
 
 export function topicAnswer(id: string, chatLang: Lang, siteLang: Lang): Answer {
   const c = KB.find((k) => k.id === id);
-  if (!c) return { text: chatLang === "bn" ? `এ বিষয়ে তথ্য নেই। ফোন করুন: ${PHONE}।` : chatLang === "hi" ? `इस बारे में जानकारी नहीं है। कृपया फ़ोन करें: ${PHONE}।` : `No information on that. Please call us on ${PHONE}.` };
-  return { text: c[chatLang], link: `/${siteLang}${c.url}` };
+  if (!c) return { text: live(chatLang === "bn" ? `এ বিষয়ে তথ্য নেই। ফোন করুন: ${PHONE}।` : chatLang === "hi" ? `इस बारे में जानकारी नहीं है। कृपया फ़ोन करें: ${PHONE}।` : `No information on that. Please call us on ${PHONE}.`) };
+  return { text: live(c[chatLang]), link: `/${siteLang}${c.url}` };
 }
 
 export async function freeAnswer(q: string, history: { role: string; content: string }[], chatLang: Lang, siteLang: Lang): Promise<Answer> {
+  const site = await loadSite();
   const lastUser = history.filter((m) => m.role === "user").slice(-1)[0]?.content ?? "";
   // Relevance is judged on the question itself (a keyword of ours must appear), not on earlier menu choices.
   const intro = /who\s+(are|is)\s+(you|this|whistle)|about\s+(you|yourself)|তোমরা কারা|আপনারা কারা|आप कौन हैं|आप लोग कौन|आपके बारे में/i.test(q);
-  const onTopic = intro || retrieve(q, 1, 2).length > 0;
-  const chunks = onTopic ? (retrieve(q + " " + lastUser, 3).length ? retrieve(q + " " + lastUser, 3) : KB.filter((c) => c.id === "about")) : [];
+  const faq = faqMatches(q, site, chatLang);
+  const onTopic = intro || retrieve(q, 1, 2).length > 0 || faq.length > 0;
+  const chunks = onTopic ? (retrieve(q + " " + lastUser, 3).length ? retrieve(q + " " + lastUser, 3) : faq.length ? [] : KB.filter((c) => c.id === "about")) : [];
   const urgent = DANGER.test(q);
   // Nothing in our written material relates to the question: it is not about the association. Do not guess.
-  if (!chunks.length) {
-    const t = await fallbackText(chatLang);
-    return { text: urgent ? NOTE[chatLang] + "\n\n" + t : t, link: `/${siteLang}/contact/` };
+  if (!chunks.length && !faq.length) {
+    const t = await fallbackText(chatLang, site);
+    return { text: urgent ? live(NOTE[chatLang]) + "\n\n" + t : t, link: `/${siteLang}/contact/` };
   }
-  const link = chunks[0] ? `/${siteLang}${chunks[0].url}` : undefined;
-  const context = (chunks.length ? chunks : KB.filter((c) => c.id === "about" || c.id === "contact")).map((c) => `- ${c[chatLang]}`).join("\n").slice(0, 4000);
+  const link = chunks[0] ? `/${siteLang}${chunks[0].url}` : `/${siteLang}/faq/`;
+  const context = [...faq.map((f) => `- ${f.q} ${f.a}`), ...chunks.map((c) => `- ${c[chatLang]}`)].join("\n").slice(0, 4000);
 
   let text = "";
   const r = await api("/api/askme", { message: q.slice(0, 500), lang: chatLang, history: history.slice(-6), context });
   if (r.ok && typeof r.data.answer === "string" && r.data.answer.trim()) text = r.data.answer.trim();
-  else text = chunks[0][chatLang];
+  else text = faq[0]?.a ?? chunks[0][chatLang];
   if (urgent) text = NOTE[chatLang] + "\n\n" + text;
-  return { text, link };
+  return { text: live(text), link };
 }

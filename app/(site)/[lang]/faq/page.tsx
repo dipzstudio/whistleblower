@@ -1,9 +1,10 @@
 import { getLang, type P } from "@/lib/page";
+import { LiveFaq } from "@/components/Live";
 
 export async function generateMetadata({ params }: P) { const { t } = await getLang(params); return { title: t("Questions", "প্রশ্নোত্তর") }; }
 
 export default async function Faq({ params }: P) {
-  const { t, L } = await getLang(params);
+  const { t, L, lang } = await getLang(params);
   const groups: { h: string; qa: [string, string][] }[] = [
     { h: t("About us", "আমাদের সম্পর্কে"), qa: [
       [t("What does the association do?", "সংস্থা কী কাজ করে?"), t("We shelter children and give them healthcare, food and education; help parents adopt legally; help raise funds for people in need; and take food, clothes and supplies to poor and needy people with clubs and groups at festivals and occasions.", "আমরা শিশুদের আশ্রয়, স্বাস্থ্যসেবা, খাবার ও শিক্ষা দিই; আইনসম্মতভাবে দত্তক নিতে অভিভাবকদের সাহায্য করি; অভাবী মানুষের জন্য তহবিল তুলতে সাহায্য করি; এবং উৎসব ও অনুষ্ঠানে ক্লাব ও সংগঠনের সঙ্গে গরিব ও দুঃস্থদের কাছে খাবার, জামাকাপড় ও সামগ্রী পৌঁছে দিই।")],
@@ -37,12 +38,14 @@ export default async function Faq({ params }: P) {
       <div className="wrap split">
         <div className="c-4"><p className="kicker">{t("Questions", "প্রশ্নোত্তর")}</p><h1 style={{ fontSize: "clamp(2rem,4vw,3rem)" }}>{t("Things people ask us", "যা সবাই জানতে চান")}</h1></div>
         <div className="c-8" style={{ gridColumn: "span 8" }}>
+          <LiveFaq lang={lang}>
           {groups.map((g) => (
             <div key={g.h} style={{ marginBottom: "2.5rem" }}>
               <h2 style={{ fontSize: "1.3rem", color: "var(--accent)" }}>{g.h}</h2>
               <ul className="rows">{g.qa.map(([q, a]) => (<li key={q} style={{ gridTemplateColumns: "1fr 1.4fr" }}><h3>{q}</h3><p>{a}</p></li>))}</ul>
             </div>
           ))}
+          </LiveFaq>
           <p><a href={L("/contact")}>{t("Still stuck? Contact us →", "আরও জানতে যোগাযোগ করুন →")}</a></p>
         </div>
       </div>

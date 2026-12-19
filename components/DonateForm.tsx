@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { api, getToken } from "@/lib/api";
 import Select from "./Select";
 import type { Lang } from "@/lib/i18n";
+import { useSite, tx } from "@/lib/site";
 
 export default function DonateForm({ lang }: { lang: Lang }) {
   const t = (en: string, bn: string) => tr(lang, en, bn);
@@ -13,6 +14,10 @@ export default function DonateForm({ lang }: { lang: Lang }) {
   const [freq, setFreq] = useState("monthly");
   const [state, setState] = useState<"idle" | "busy" | "done" | "err">("idle");
   const [bad, setBad] = useState<Record<string, string>>({});
+  const site = useSite().donate;
+  const opts = (site?.amounts?.length ? site.amounts : [500, 1500, 5000]).map(String);
+  const note = tx(site?.note, lang);
+  useEffect(() => { setAmount((a) => (a === "other" || opts.includes(a) ? a : opts[Math.min(1, opts.length - 1)])); /* eslint-disable-next-line */ }, [opts.join(",")]);
   const value = amount === "other" ? Number(custom) : Number(amount);
 
   useEffect(() => { setSignedIn(!!getToken()); }, []);
@@ -52,13 +57,14 @@ export default function DonateForm({ lang }: { lang: Lang }) {
       </fieldset>
       <fieldset className="amounts">
         <legend>{t("Amount (₹)", "অঙ্ক (₹)")}</legend>
-        {["500", "1500", "5000", "other"].map((v) => (
+        {[...opts, "other"].map((v) => (
           <label key={v}>
             <input type="radio" name="amt" value={v} checked={amount === v} onChange={() => setAmount(v)} />
             <span>{v === "other" ? t("Other", "অন্য") : "₹" + Number(v).toLocaleString("en-IN")}</span>
           </label>
         ))}
       </fieldset>
+      {note && <p className="small amt-note">{note}</p>}
       {amount === "other" && (
         <div className={`field${bad.cust ? " bad" : ""}`}>
           <label htmlFor="f-cust">{t("Your amount (₹)", "আপনার অঙ্ক (₹)")}</label>

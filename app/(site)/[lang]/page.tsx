@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { getLang, type P } from "@/lib/page";
 import Pic from "@/components/Pic";
+import { LiveStories } from "@/components/Live";
 
 export default async function Home({ params }: P) {
-  const { t, L } = await getLang(params);
+  const { t, L, lang } = await getLang(params);
   const cards: [string, string, string, string, string][] = [
     ["/what-we-do#shelter", "shelter", t("Shelter and care", "আশ্রয় ও যত্ন"), t("A safe home, trained caregivers, and someone who knows each child by name.", "নিরাপদ ঘর, প্রশিক্ষিত যত্নকর্মী, আর প্রতিটি শিশুকে নাম ধরে চেনা একজন মানুষ।"), t("Children", "শিশু")],
     ["/what-we-do#health", "health", t("Healthcare", "স্বাস্থ্যসেবা"), t("Check-ups, vaccinations and treatment, so illness does not become a crisis.", "স্বাস্থ্যপরীক্ষা, টিকা ও চিকিৎসা, যাতে অসুখ সংকট না হয়ে দাঁড়ায়।"), t("Children", "শিশু")],
@@ -140,10 +141,12 @@ export default async function Home({ params }: P) {
             <p style={{ marginTop: "1.4rem" }}><Link className="btn big donate" href={L("/donate")}>{t("Donate", "দান করুন")}</Link></p>
           </div>
           <div className="c-6">
+            <LiveStories lang={lang}>
             <Pic name="stories" wide alt={t("A family and children near their home", "বাড়ির কাছে একটি পরিবার ও শিশুরা")} />
             <p className="kicker" style={{ marginTop: "1.2rem" }}>{t("Stories (placeholder)", "গল্প (নমুনা)")}</p>
             <h3>{t("Real stories will go here, with consent.", "সম্মতি নিয়ে এখানে সত্যি গল্প থাকবে।")}</h3>
             <p>{t("We will tell what changed, in which village or ward, and how long it took. We will never show a child’s face or full name without written permission from the guardian.", "কী বদলাল, কোন গ্রাম বা ওয়ার্ডে, কত সময় লাগল, সেটাই বলব। অভিভাবকের লিখিত অনুমতি ছাড়া কখনও শিশুর মুখ বা পুরো নাম দেখাব না।")}</p>
+            </LiveStories>
           </div>
         </div>
       </section>

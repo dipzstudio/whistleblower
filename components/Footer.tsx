@@ -1,7 +1,8 @@
 import Link from "next/link";
 import OfficeMap from "./OfficeMap";
 import { Logo } from "./Header";
-import { ui, ORG, PHONE, EMAIL, type Lang } from "@/lib/i18n";
+import { ui, ORG, type Lang } from "@/lib/i18n";
+import { LivePhone, LiveMail } from "./Live";
 
 const I = (d: string) => (
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>
@@ -11,7 +12,6 @@ export default function Footer({ lang }: { lang: Lang }) {
   const L = (p: string) => `/${lang}${p}`;
   const f = ui.foot;
   const n = ui.nav;
-  const tel = PHONE.replace(/\s/g, "");
   const links: [string, string][] = [
     [L(""), n.home[lang]],
     [L("/festival"), f.festival[lang]],
@@ -38,8 +38,8 @@ export default function Footer({ lang }: { lang: Lang }) {
         <div className="f-brand">
           <Link href={L("")} className="f-name"><Logo size={34} /><span>{ORG[lang]}</span></Link>
           <ul className="f-info">
-            <li>{I("M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z")}<a href={`tel:${tel}`}>{PHONE}</a></li>
-            <li>{I("M3 6h18v12H3zM3 7l9 7 9-7")}<a href={`mailto:${EMAIL}`}>{EMAIL}</a></li>
+            <li>{I("M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z")}<LivePhone /></li>
+            <li>{I("M3 6h18v12H3zM3 7l9 7 9-7")}<LiveMail /></li>
             <li>{I("M12 3l9 16H3zM12 10v4M12 17v.1")}<span>{f.childline[lang]}</span></li>
           </ul>
           <p className="f-note">{ui.foot.tag[lang]}</p>

@@ -25,6 +25,7 @@ import { isLang, ORG, langs } from "@/lib/i18n";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import AskMe from "@/components/AskMe";
+import { SiteBanner } from "@/components/Live";
 
 
 export const dynamicParams = false;
@@ -69,6 +70,7 @@ export default async function LangLayout({ children, params }: { children: React
   return (
     <html lang={lang}>
       <body>
+        <SiteBanner lang={lang} />
         <Header lang={lang} />
         <main id="main">{children}</main>
         <Footer lang={lang} />
