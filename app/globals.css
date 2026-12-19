@@ -515,3 +515,9 @@ label { display: block; font-size: 0.92rem; font-weight: 600; margin-bottom: 0.3
 .contact-btns.compact .ci-lbl { font-size: .78rem; font-weight: 500; color: #cfe3df; }
 .contact-btns.compact .ci.off .ci-dot { background: rgba(255, 255, 255, .22); color: #fff; }
 .contact-btns.compact .ci-msg { color: #f6c667; font-size: .84rem; margin: .5rem 0 0; }
+/* The buttons always show their brand colours, set up or not. Tapping one that is not set up explains it. */
+.ci.off .ci-dot, .contact-btns.compact .ci.off .ci-dot { box-shadow: none; }
+.ci-call.off .ci-dot, .contact-btns.compact .ci-call.off .ci-dot { background: #1e88e5; }
+.ci-wa.off .ci-dot, .contact-btns.compact .ci-wa.off .ci-dot { background: #25d366; }
+.ci-fb.off .ci-dot, .contact-btns.compact .ci-fb.off .ci-dot { background: #1877f2; }
+.ci.off .ci-lbl { color: inherit; } .contact-btns.compact .ci.off .ci-lbl { color: #cfe3df; }
