@@ -481,3 +481,7 @@ label { display: block; font-size: 0.92rem; font-weight: 600; margin-bottom: 0.3
 .ask form textarea::placeholder { color: #8b9596; }
 .ask .ask-note { max-width: none; text-align: left; padding: 0.35rem 0.7rem 0.5rem; }
 @media (max-width: 600px) { .ask form textarea { font-size: 16px; } }
+
+/* Chat bubbles: long messages (even without spaces) wrap inside the bubble, and line breaks are kept. */
+.ask .me, .ask .bot { overflow-wrap: anywhere; word-break: break-word; min-width: 0; }
+.ask .me { white-space: pre-wrap; text-align: left; box-sizing: border-box; }
