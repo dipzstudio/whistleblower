@@ -37,7 +37,7 @@ const S: Record<Lang, { title: string; sub: string; confirm: string; menuQ: stri
     main: "প্রধান মেনু", change: "ভাষা বদলান", close: "বন্ধ করুন", send: "পাঠান",
     ph: "আপনার প্রশ্ন লিখুন", thinking: "খুঁজে দেখছি…", err: "দুঃখিত, কিছু সমস্যা হয়েছে। অনুগ্রহ করে ফোন করুন।",
     see: "এই পাতাটি খুলুন →", typeFirst: "আগে ভাষা বেছে নিন",
-    note: "আপনার নিরাপত্তার জন্য, অনুগ্রহ করে পাসওয়ার্ড বা ব্যাংকের তথ্য শেয়ার করবেন না।",
+    note: "নিরাপত্তার জন্য পাসওয়ার্ড বা ব্যাংকের তথ্য শেয়ার করবেন না।",
   },
 };
 
@@ -88,7 +88,7 @@ export default function AskMe({ lang: siteLang }: { lang: Lang }) {
   const started = useRef(false);
   const [hint, setHint] = useState(false);
   const log = useRef<HTMLDivElement>(null);
-  const input = useRef<HTMLInputElement>(null);
+  const input = useRef<HTMLTextAreaElement>(null);
   const s = S[cl ?? siteLang];
   const ready = useRef(false);   // the saved conversation has been loaded
   const stamp = useRef(0);       // when the conversation last changed
@@ -205,6 +205,15 @@ export default function AskMe({ lang: siteLang }: { lang: Lang }) {
     return () => window.removeEventListener("keydown", k);
   }, []);
 
+  // The message box starts as one line, grows with the text up to three lines, then scrolls.
+  useEffect(() => {
+    const el = input.current; if (!el) return;
+    el.style.height = "auto";
+    const cs = getComputedStyle(el);
+    const line = parseFloat(cs.lineHeight) || 22, pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+    el.style.height = Math.min(el.scrollHeight, Math.round(line * 3 + pad)) + "px";
+  }, [text, open, cl]);
+
   const push = (...m: Msg[]) => setMsgs((x) => [...x.map((y) => ({ ...y, btns: undefined })), ...m]);
 
   function chooseLang(l: Lang) {
@@ -287,7 +296,7 @@ export default function AskMe({ lang: siteLang }: { lang: Lang }) {
         {busy && <div className="bot typing" aria-label={s.thinking}><span /><span /><span /></div>}
       </div>
       <form onSubmit={(e) => { e.preventDefault(); send(text); }}>
-        <input ref={input} type="text" inputMode="text" enterKeyHint="send" autoComplete="off" autoCapitalize="sentences" spellCheck={false} value={text} onChange={(e) => setText(e.target.value)} placeholder={cl ? s.ph : s.typeFirst} aria-label={cl ? s.ph : s.typeFirst} maxLength={500} disabled={!cl} />
+        <textarea ref={input} rows={1} inputMode="text" enterKeyHint="send" autoComplete="off" autoCapitalize="sentences" spellCheck={false} value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send(text); } }} placeholder={cl ? s.ph : s.typeFirst} aria-label={cl ? s.ph : s.typeFirst} maxLength={500} disabled={!cl} />
         <button disabled={busy || !cl || !text.trim()}>{s.send}</button>
       </form>
       <p className="ask-note">{s.note}</p>

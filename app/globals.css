@@ -468,3 +468,16 @@ label { display: block; font-size: 0.92rem; font-weight: 600; margin-bottom: 0.3
 .ci-msg { min-height: 1.4rem; margin: .2rem 0 .8rem; padding: 0; font-size: .92rem; color: #8a4b12; }
 .ci-msg:empty { min-height: 0; margin: 0; }
 .contact-lines { margin: 0; }
+
+/* Support chat message box: framed by thin lines, grows to three lines, then scrolls with a slim bar. */
+.ask form { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); align-items: stretch; }
+.ask form textarea, .ask form textarea:focus, .ask form textarea:focus-visible {
+  outline: none; box-shadow: none; border: 0; border-radius: 0; background: #fff; -webkit-tap-highlight-color: transparent;
+  flex: 1; min-width: 0; resize: none; font: inherit; font-size: 1rem; line-height: 1.4; padding: 0.8rem 1rem; margin: 0; display: block;
+  overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #b7c3c2 transparent;
+}
+.ask form textarea::-webkit-scrollbar { width: 4px; } .ask form textarea::-webkit-scrollbar-track { background: transparent; }
+.ask form textarea::-webkit-scrollbar-thumb { background: #b7c3c2; border-radius: 4px; }
+.ask form textarea::placeholder { color: #8b9596; }
+.ask .ask-note { max-width: none; text-align: left; padding: 0.35rem 0.7rem 0.5rem; }
+@media (max-width: 600px) { .ask form textarea { font-size: 16px; } }
