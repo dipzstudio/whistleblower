@@ -39,6 +39,9 @@ export function ContactButtons({ lang, compact = false }: { lang: Lang; compact?
   const c = useSite().contact;
   const org = ORG[lang];
   const [msg, setMsg] = useState("");
+  // On a phone the links open the app in place (the phone hands them to WhatsApp / Facebook); on a computer they open a new tab.
+  const [phone, setPhone] = useState(false);
+  useEffect(() => { setPhone(/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (window.matchMedia("(pointer: coarse)").matches && window.matchMedia("(max-width: 900px)").matches)); }, []);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
   const say = (m: string) => { setMsg(m); if (timer.current) clearTimeout(timer.current); timer.current = setTimeout(() => setMsg(""), 5000); };
@@ -55,7 +58,7 @@ export function ContactButtons({ lang, compact = false }: { lang: Lang; compact?
           return (
             <li key={k}>
               {href
-                ? <a className={`ci ci-${k}`} href={href} {...(k === "call" ? {} : { target: "_blank", rel: "noopener noreferrer" })} onClick={() => setMsg("")}>{inner}</a>
+                ? <a className={`ci ci-${k}`} href={href} {...(k === "call" || phone ? {} : { target: "_blank", rel: "noopener noreferrer" })} onClick={() => setMsg("")}>{inner}</a>
                 : <button type="button" className={`ci ci-${k} off`} aria-disabled="true" onClick={() => say(NOT_SET[k][lang](org))}>{inner}</button>}
             </li>
           );
