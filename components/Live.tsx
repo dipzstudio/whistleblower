@@ -1,6 +1,6 @@
 "use client";
 // Small pieces of the public pages that show content saved in the admin portal, falling back to the built-in text.
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ORG, type Lang } from "@/lib/i18n";
 import { useSite, tx, live, contact, callLink, waLink, fbLink } from "@/lib/site";
 
@@ -31,26 +31,8 @@ const NOT_SET: Record<"call" | "wa" | "fb", Record<Lang, (org: string) => string
 const LABEL: Record<"call" | "wa" | "fb", Record<Lang, string>> = {
   call: { en: "Call", bn: "ফোন", hi: "कॉल" }, wa: { en: "WhatsApp", bn: "হোয়াটসঅ্যাপ", hi: "व्हाट्सऐप" }, fb: { en: "Facebook", bn: "ফেসবুক", hi: "फ़ेसबुक" },
 };
-// Round app-style icons drawn here (no image files). All three share one size and a gradient fill, with the white symbol filling the circle.
-const HANDSET = "M24.600 19.800c.9-.9 2.200-.9 3 .1l2.700 3.400c.6.8.6 1.900 0 2.600l-1.300 1.500c1.600 3.100 4.100 5.600 7.200 7.200l1.500-1.300c.7-.6 1.800-.6 2.600 0l3.400 2.700c1 .8 1 2.100.1 3l-1.800 1.800c-1.600 1.600-4 2.200-6.200 1.500-9.500-3-16.100-9.600-18.800-18.500-.7-2.300-.1-4.700 1.600-6.400z";
-function BrandIcon({ k, size }: { k: "call" | "wa" | "fb"; size: number }) {
-  const id = useId().replace(/[^a-zA-Z0-9]/g, "");
-  const grad = { call: ["#5fb9fb", "#2a86e6"], wa: ["#6bff86", "#1eae3a"], fb: ["#4b7cf3", "#2a2fb4"] }[k];
-  return (
-    <svg viewBox="0 0 64 64" width={size} height={size} aria-hidden="true" focusable="false">
-      <defs>
-        <linearGradient id={`g${id}`} x1="0.15" y1="0" x2="0.85" y2="1"><stop offset="0" stopColor={grad[0]} /><stop offset="1" stopColor={grad[1]} /></linearGradient>
-        <clipPath id={`c${id}`}><circle cx="32" cy="32" r="32" /></clipPath>
-      </defs>
-      <g clipPath={`url(#c${id})`}>
-        <rect width="64" height="64" fill={`url(#g${id})`} />
-        {k === "call" && <><path d={HANDSET} fill="#fff" transform="translate(-15 -8) scale(1.350)" /><path d="M33 11a20 20 0 0 1 20 20" fill="none" stroke="#fff" strokeWidth="4.200" strokeLinecap="round" /><path d="M33 21a10 10 0 0 1 10 10" fill="none" stroke="#fff" strokeWidth="4.200" strokeLinecap="round" /></>}
-        {k === "wa" && <><path d="M32 8.500a23 23 0 0 1 0 46 23 23 0 0 1-11-2.800L9 55.500l3.700-11A23 23 0 0 1 32 8.500z" fill="none" stroke="#fff" strokeWidth="4.200" strokeLinejoin="round" /><path d={HANDSET} fill="#fff" transform="translate(4.800 2.600) scale(.85)" /></>}
-        {k === "fb" && <path d="M35.500 70V39.500h8.200l1.300-10h-9.500v-6.400c0-2.900.8-4.800 4.900-4.800h5.200v-9c-.9-.1-4-.4-7.600-.4-7.500 0-12.700 4.600-12.700 13v7.600h-8.500v10h8.500V70h10.200z" fill="#fff" />}
-      </g>
-    </svg>
-  );
-}
+// Round icons cropped from the supplied artwork (public/img/contact-*.png). All three are the same size.
+const ICON_SRC = { call: "/img/contact-call.png", wa: "/img/contact-wa.png", fb: "/img/contact-fb.png" } as const;
 
 // Call, WhatsApp and Facebook buttons. A missing detail shows a short message that disappears after 5 seconds.
 export function ContactButtons({ lang, compact = false }: { lang: Lang; compact?: boolean }) {
@@ -69,7 +51,7 @@ export function ContactButtons({ lang, compact = false }: { lang: Lang; compact?
     <div className={`contact-btns${compact ? " compact" : ""}`}>
       <ul className="contact-ic">
         {items.map(({ k, href }) => {
-          const inner = (<><span className="ci-dot"><BrandIcon k={k} size={compact ? 46 : 62} /></span><span className="ci-lbl">{LABEL[k][lang]}</span></>);
+          const inner = (<><span className="ci-dot"><img src={ICON_SRC[k]} width={compact ? 46 : 62} height={compact ? 46 : 62} alt="" decoding="async" draggable={false} /></span><span className="ci-lbl">{LABEL[k][lang]}</span></>);
           return (
             <li key={k}>
               {href
