@@ -532,3 +532,8 @@ label { display: block; font-size: 0.92rem; font-weight: 600; margin-bottom: 0.3
 /* The icons are pictures now. */
 .ci .ci-dot img { display: block; border-radius: 50%; box-shadow: 0 6px 14px rgba(35, 50, 58, .22); user-select: none; -webkit-user-drag: none; }
 .contact-btns.compact .ci .ci-dot img { box-shadow: 0 3px 8px rgba(0, 0, 0, .3); }
+
+/* Footer: icons only. The names stay available to screen readers. */
+.contact-btns.compact .ci-lbl { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.contact-btns.compact .ci { width: auto; }
+.contact-btns.compact .contact-ic { gap: .9rem; }
