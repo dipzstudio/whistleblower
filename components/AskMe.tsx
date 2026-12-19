@@ -193,7 +193,7 @@ export default function AskMe({ lang: siteLang }: { lang: Lang }) {
       const kb = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
       el.style.setProperty("--vt", Math.round(vv.offsetTop) + "px");
       el.style.setProperty("--vvh", Math.round(vv.height) + "px");
-      el.classList.toggle("kb", kb > 80);
+      el.classList.toggle("kb", kb > 80); // only when the page itself did not shrink (iPhone)
       if (kb > 80) requestAnimationFrame(() => log.current?.scrollTo({ top: log.current.scrollHeight }));
     };
     fit(); vv.addEventListener("resize", fit); vv.addEventListener("scroll", fit); window.addEventListener("orientationchange", fit);

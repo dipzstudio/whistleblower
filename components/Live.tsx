@@ -1,6 +1,6 @@
 "use client";
 // Small pieces of the public pages that show content saved in the admin portal, falling back to the built-in text.
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ORG, type Lang } from "@/lib/i18n";
 import { useSite, tx, live, contact, callLink, waLink, fbLink } from "@/lib/site";
 
@@ -37,31 +37,44 @@ const SVG = {
   fb: <path d="M14 8.500V7c0-.7.2-1.100 1.200-1.100H17V3h-2.600C11.700 3 10.500 4.600 10.500 6.800v1.700H8.200V11.500h2.300V21H14v-9.500h2.600l.4-3z" fill="currentColor" stroke="none" />,
 };
 
-export function ContactInfo({ lang, none }: { lang: Lang; none: string }) {
+// Call, WhatsApp and Facebook buttons. A missing detail shows a short message that disappears after 5 seconds.
+export function ContactButtons({ lang, compact = false }: { lang: Lang; compact?: boolean }) {
   const c = useSite().contact;
   const org = ORG[lang];
   const [msg, setMsg] = useState("");
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
+  const say = (m: string) => { setMsg(m); if (timer.current) clearTimeout(timer.current); timer.current = setTimeout(() => setMsg(""), 5000); };
   const items = [
     { k: "call" as const, href: callLink(c?.phone) },
     { k: "wa" as const, href: waLink(c?.whatsapp) },
     { k: "fb" as const, href: fbLink(c?.facebook) },
   ];
-  const hours = tx(c?.hours, lang);
   return (
-    <div className="contact-box">
+    <div className={`contact-btns${compact ? " compact" : ""}`}>
       <ul className="contact-ic">
         {items.map(({ k, href }) => {
-          const inner = (<><span className="ci-dot"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{SVG[k]}</svg></span><span className="ci-lbl">{LABEL[k][lang]}</span></>);
+          const inner = (<><span className="ci-dot"><svg viewBox="0 0 24 24" width={compact ? 22 : 26} height={compact ? 22 : 26} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{SVG[k]}</svg></span><span className="ci-lbl">{LABEL[k][lang]}</span></>);
           return (
             <li key={k}>
               {href
                 ? <a className={`ci ci-${k}`} href={href} {...(k === "call" ? {} : { target: "_blank", rel: "noopener noreferrer" })} onClick={() => setMsg("")}>{inner}</a>
-                : <button type="button" className={`ci ci-${k} off`} aria-disabled="true" onClick={() => setMsg(NOT_SET[k][lang](org))}>{inner}</button>}
+                : <button type="button" className={`ci ci-${k} off`} aria-disabled="true" onClick={() => say(NOT_SET[k][lang](org))}>{inner}</button>}
             </li>
           );
         })}
       </ul>
       <p className="ci-msg" role="status" aria-live="polite">{msg}</p>
+    </div>
+  );
+}
+
+export function ContactInfo({ lang, none }: { lang: Lang; none: string }) {
+  const c = useSite().contact;
+  const hours = tx(c?.hours, lang);
+  return (
+    <div className="contact-box">
+      <ContactButtons lang={lang} />
       <p className="contact-lines">{callLink(c?.phone) && <><LivePhone /><br /></>}<LiveMail /><br /><span className="small">{hours || none}</span></p>
     </div>
   );

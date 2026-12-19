@@ -2,7 +2,7 @@ import Link from "next/link";
 import OfficeMap from "./OfficeMap";
 import { Logo } from "./Header";
 import { ui, ORG, type Lang } from "@/lib/i18n";
-import { LivePhone, LiveMail } from "./Live";
+import { LivePhone, LiveMail, ContactButtons } from "./Live";
 
 const I = (d: string) => (
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>
@@ -42,6 +42,7 @@ export default function Footer({ lang }: { lang: Lang }) {
             <li>{I("M3 6h18v12H3zM3 7l9 7 9-7")}<LiveMail /></li>
             <li>{I("M12 3l9 16H3zM12 10v4M12 17v.1")}<span>{f.childline[lang]}</span></li>
           </ul>
+          <ContactButtons lang={lang} compact />
           <p className="f-note">{ui.foot.tag[lang]}</p>
         </div>
 

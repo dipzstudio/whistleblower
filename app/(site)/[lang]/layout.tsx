@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import "@fontsource/hind-siliguri/latin-400.css";
 import "@fontsource/hind-siliguri/latin-500.css";
@@ -27,6 +27,9 @@ import Footer from "@/components/Footer";
 import AskMe from "@/components/AskMe";
 import { SiteBanner } from "@/components/Live";
 
+
+// On Android the on-screen keyboard shrinks the page itself, so the full-screen chat always ends exactly above the keyboard.
+export const viewport: Viewport = { width: "device-width", initialScale: 1, interactiveWidget: "resizes-content" };
 
 export const dynamicParams = false;
 export const generateStaticParams = () => langs.map((lang) => ({ lang }));
