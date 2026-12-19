@@ -226,3 +226,4 @@ body.adm { margin: 0; background: var(--a-bg); color: var(--a-ink); font: 15px/1
   .infra-nums { width: 100%; justify-content: space-between; } .infra-groups { grid-template-columns: 1fr; }
 }
 .copy-btn { border: 0; background: transparent; color: var(--a-mute); width: 30px; height: 30px; border-radius: 8px; cursor: pointer; display: grid; place-items: center; flex: none; } .copy-btn:hover { background: #eeeadf; color: #1d4f49; }
+main .infra-h { margin: 2.2rem 0 .8rem !important; }
