@@ -787,3 +787,45 @@ main > .band:first-child { padding-top: clamp(0.9rem, 2vw, 1.6rem); }
 .ax-hero-cta .btn { display: inline-flex; align-items: center; justify-content: center; }
 .ax-grid { align-items: start; }
 .ax-check { align-content: start; }
+
+/* ---- Fundraiser / payment page: compact header, story card, sticky donate card ---- */
+.cvx.band { padding-top: clamp(0.9rem, 2vw, 1.6rem); padding-bottom: 2.5rem; }
+.cvx-head { margin-bottom: 1.2rem; max-width: 60rem; }
+.cvx-head .kicker { margin-bottom: .3rem; }
+.cvx-head h1 { font-size: clamp(1.8rem, 3.6vw, 2.6rem); margin: 0 0 .5rem; overflow-wrap: anywhere; }
+.cvx-head .cv-by { margin: 0; }
+.cvx-place { display: inline-flex; align-items: center; gap: .25rem; }
+.cvx-grid { display: grid; grid-template-columns: minmax(0, 1fr) 380px; grid-template-areas: "story don" "story share"; gap: 1rem 1.5rem; align-items: start; }
+.cvx-story { grid-area: story; padding: 1.5rem 1.7rem; }
+.cvx-don { grid-area: don; position: sticky; top: 5rem; }
+.cvx-share { grid-area: share; }
+.cvx-story h2 { font-size: 1.3rem; margin: 0 0 .5rem; }
+.cvx-story .note { margin: 0 0 1.1rem; }
+.cvx-story .cv-story { margin: 0 0 1rem; font-size: 1.04rem; line-height: 1.7; }
+.cvx-date { margin: 0; color: var(--muted); }
+.cvx-stats { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: .5rem; list-style: none; margin: .9rem 0 1rem; padding: .7rem 0; border-block: 1px solid var(--rule); text-align: center; }
+.cvx-stats li { display: grid; line-height: 1.25; }
+.cvx-stats b { font-family: var(--serif); font-size: 1.3rem; font-weight: 600; }
+.cvx-stats span { font-size: .78rem; color: var(--muted); }
+.cvx-don .cv-raised { margin: 0 0 .5rem; }
+.cvx-don .cv-pay-h { font-size: .9rem; color: var(--muted); margin-bottom: .4rem; }
+.cvx-don .fr-quick { display: grid; grid-template-columns: repeat(4, 1fr); gap: .4rem; margin-top: 0; }
+.cvx-don .fr-quick button { padding: .45rem .2rem; text-align: center; border-radius: 10px; font-weight: 600; font-size: .92rem; }
+.cvx-don .btn.wide { margin-top: .8rem !important; }
+.cvx-fine { margin: .7rem 0 0; font-size: .8rem; line-height: 1.5; color: var(--muted); }
+.cvx-share { padding: 0; }
+.cvx-share summary { list-style: none; cursor: pointer; display: grid; gap: .1rem; padding: .9rem 1.2rem; position: relative; -webkit-tap-highlight-color: transparent; }
+.cvx-share summary::-webkit-details-marker { display: none; }
+.cvx-share summary span { font-weight: 600; }
+.cvx-share summary small { color: var(--muted); font-size: .82rem; }
+.cvx-share summary::after { content: "+"; position: absolute; right: 1.2rem; top: 50%; transform: translateY(-50%); font-size: 1.5rem; color: var(--accent); line-height: 1; }
+.cvx-share[open] summary::after { content: "–"; }
+.cvx-share[open] summary { border-bottom: 1px solid var(--rule); }
+.cvx-share .sk { padding: 1rem 1.2rem 1.2rem; }
+.cvx-share .sk-qr img, .cvx-share .sk-ph { width: 170px; height: 170px; }
+.cvx-share .sk-msgbox { text-align: left; }
+@media (max-width: 900px) {
+  .cvx-grid { grid-template-columns: 1fr; grid-template-areas: "don" "story" "share"; }
+  .cvx-don { position: static; }
+  .cvx-story { padding: 1.2rem; }
+}

@@ -64,28 +64,36 @@ export default function CampaignView({ lang, c }: { lang: Lang; c: Campaign }) {
   const ended = c.status !== "active" || (left !== null && left < 0);
   const fmt = (s: string) => new Date(s).toLocaleDateString(lang === "bn" ? "bn-IN" : lang === "hi" ? "hi-IN" : "en-IN", { day: "numeric", month: "short", year: "numeric" });
   return (
-    <section className="band">
-      <div className="wrap split cv">
-        <div className="c-7">
+    <section className="band cvx">
+      <div className="wrap">
+        <header className="cvx-head">
           <p className="kicker">{catName(lang, c.category)}</p>
-          <h1 style={{ fontSize: "clamp(1.9rem,4vw,3.1rem)" }}>{c.title}</h1>
+          <h1>{c.title}</h1>
           <p className="cv-by">
             {c.verified
               ? <span className="chipx ok"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>{t("Verified by Whistle Blower Association", "হুইসেল ব্লোয়ার অ্যাসোসিয়েশন দ্বারা যাচাইকৃত", "व्हिसल ब्लोअर एसोसिएशन द्वारा सत्यापित")}</span>
               : <span className="chipx wait">{t("Verification in progress", "যাচাই চলছে", "जाँच जारी है")}</span>}
             {c.owner && <span>{t("Started by ", "শুরু করেছেন ", "शुरू किया: ")}<b>{c.owner}</b></span>}
-            {c.place && <span>{c.place}</span>}
+            {c.place && <span className="cvx-place"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z" /><circle cx="12" cy="10" r="2.5" /></svg>{c.place}</span>}
           </p>
-          {!c.verified && <p className="note">{t("Our team has not finished checking this case yet. Please give with care, and only to people you trust.", "আমাদের দল এই ঘটনাটির যাচাই এখনও শেষ করেনি। সাবধানে দিন, আর শুধু ভরসার মানুষকেই দিন।", "हमारी टीम ने इस मामले की जाँच अभी पूरी नहीं की है। सावधानी से दें, और केवल भरोसेमंद लोगों को।")}</p>}
-          <h2 style={{ fontSize: "1.3rem", marginTop: "1.6rem" }}>{t("For ", "যাঁর জন্য: ", "किसके लिए: ")}{c.beneficiary}</h2>
-          <p className="cv-story">{c.story}</p>
-          <p className="small">{t("Started on ", "শুরু: ", "शुरू: ")}{fmt(c.created_at)}</p>
-        </div>
-        <aside className="c-5 cv-side">
-          <div className="cv-card">
+        </header>
+
+        <div className="cvx-grid">
+          <article className="cvx-story cv-card">
+            {!c.verified && <p className="note">{t("Our team has not finished checking this case yet. Please give with care, and only to people you trust.", "আমাদের দল এই ঘটনাটির যাচাই এখনও শেষ করেনি। সাবধানে দিন, আর শুধু ভরসার মানুষকেই দিন।", "हमारी टीम ने इस मामले की जाँच अभी पूरी नहीं की है। सावधानी से दें, और केवल भरोसेमंद लोगों को।")}</p>}
+            <h2>{t("For ", "যাঁর জন্য: ", "किसके लिए: ")}{c.beneficiary}</h2>
+            <p className="cv-story">{c.story}</p>
+            <p className="small cvx-date">{t("Started on ", "শুরু: ", "शुरू: ")}{fmt(c.created_at)}</p>
+          </article>
+
+          <div className="cvx-don cv-card">
             <p className="cv-raised"><b>{rupees(c.raised)}</b> <span>{t("raised of ", "উঠেছে, লক্ষ্য ", "जुटा, लक्ष्य ")}{rupees(c.goal)}</span></p>
             <Progress raised={c.raised} goal={c.goal} />
-            <p className="small cv-meta">{c.donors} {t(c.donors === 1 ? "donor" : "donors", "জন দাতা", "दानदाता")}{left !== null ? ` · ${leftText(t, left)}` : ""}</p>
+            <ul className="cvx-stats">
+              <li><b>{c.donors}</b><span>{t(c.donors === 1 ? "donor" : "donors", "জন দাতা", "दानदाता")}</span></li>
+              <li><b>{Math.min(100, Math.round((c.raised / Math.max(c.goal, 1)) * 100))}%</b><span>{t("funded", "পূরণ", "पूरा")}</span></li>
+              {left !== null && <li><b>{left > 1 ? left : left === 1 ? 1 : left === 0 ? "0" : "—"}</b><span>{left > 1 || left === 1 ? t("days left", "দিন বাকি", "दिन बाकी") : leftText(t, left)}</span></li>}
+            </ul>
             {ended
               ? <p className="msg" style={{ color: "var(--muted)" }}>{t("This fundraiser is not taking donations right now.", "এই তহবিল এখন দান নিচ্ছে না।", "यह फ़ंडरेज़र अभी दान नहीं ले रहा।")}</p>
               : (
@@ -108,12 +116,14 @@ export default function CampaignView({ lang, c }: { lang: Lang; c: Campaign }) {
                   {err && <p className="msg err" role="alert">{err}</p>}
                 </div>
               )}
-            <p className="small" style={{ marginTop: ".8rem" }}>{t("You need a free account to give, so your receipt and history are saved. You get your own payment page with a QR code.", "দিতে বিনামূল্যের অ্যাকাউন্ট লাগে, যাতে রসিদ ও ইতিহাস সংরক্ষিত থাকে। আপনি QR কোডসহ নিজের পেমেন্টের পাতা পাবেন।", "देने के लिए मुफ़्त खाता चाहिए, ताकि रसीद और इतिहास सुरक्षित रहे। आपको QR कोड के साथ अपना पेमेंट पेज मिलेगा।")}</p>
+            <p className="small cvx-fine">{t("A free account keeps your receipt and history. After you donate you get your own payment page with a QR code.", "বিনামূল্যের অ্যাকাউন্টে রসিদ ও ইতিহাস থাকে। দানের পর আপনি QR কোডসহ নিজের পেমেন্টের পাতা পাবেন।", "मुफ़्त खाते में रसीद और इतिहास रहता है। दान के बाद आपको QR कोड वाला अपना पेमेंट पेज मिलेगा।")}</p>
           </div>
-          <div className="cv-card">
+
+          <details className="cvx-share cv-card">
+            <summary><span>{t("Share this fundraiser", "এই তহবিল শেয়ার করুন", "यह फ़ंडरेज़र शेयर करें")}</span><small>{t("QR code, Facebook, WhatsApp, X", "QR কোড, ফেসবুক, হোয়াটসঅ্যাপ, X", "QR कोड, फ़ेसबुक, व्हाट्सऐप, X")}</small></summary>
             <ShareKit lang={lang} camp={c} compact />
-          </div>
-        </aside>
+          </details>
+        </div>
       </div>
     </section>
   );
