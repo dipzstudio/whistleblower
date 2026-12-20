@@ -4,12 +4,13 @@ import QRCode from "qrcode";
 import type { Lang } from "@/lib/i18n";
 import { t3, rupees } from "@/lib/t3";
 
-export type Camp = { code: string; title: string; beneficiary: string; goal: number };
+export type Camp = { code: string; title: string; beneficiary: string; goal: number; card_url?: string | null };
 
 // The QR code and the poster point straight at the payment page. Social posts use /s/CODE, a tiny page that carries the preview
 // (title, help message and QR card) for Facebook, X and WhatsApp and then sends people on to the payment page.
 export const campUrl = (code: string, lang: Lang) => `${window.location.origin}/${lang}/pay/?c=${code}`;
-export const shareLink = (code: string) => `${window.location.origin}/s/${code}`;
+// The "?v=" part changes whenever the preview card is made again, so Facebook and others read the new card instead of an old cached one.
+export const shareLink = (code: string, card?: string | null) => `${window.location.origin}/s/${code}${card && card.includes("v=") ? "?v=" + card.split("v=")[1] : ""}`;
 export const helpMessage = (lang: Lang, camp: Camp) => t3(lang)(
   `Please help ${camp.beneficiary}. “${camp.title}”. Every rupee counts. Scan the QR code or tap the link to donate safely through Whistle Blower Association.`,
   `${camp.beneficiary}-কে সাহায্য করুন। “${camp.title}”। প্রতিটি টাকা কাজে লাগে। QR কোড স্ক্যান করুন বা লিংকে ট্যাপ করে হুইসেল ব্লোয়ার অ্যাসোসিয়েশনের মাধ্যমে নিরাপদে দান করুন।`,
@@ -119,7 +120,7 @@ export default function ShareKit({ lang, camp, compact }: { lang: Lang; camp: Ca
 
   const say = (m: string) => { setMsg(m); window.clearTimeout(timer.current); timer.current = window.setTimeout(() => setMsg(""), 5000); };
   const text = mine || helpMessage(lang, camp);
-  const link = typeof window === "undefined" ? "" : shareLink(camp.code);
+  const link = typeof window === "undefined" ? "" : shareLink(camp.code, camp.card_url);
   const open = (href: string) => window.open(href, "_blank", "noopener,noreferrer");
   const enc = encodeURIComponent;
 
