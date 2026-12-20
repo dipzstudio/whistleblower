@@ -37,6 +37,7 @@ function PaymentView({ lang, p }: { lang: Lang; p: Payment }) {
   const t = t3(lang);
   const [qr, setQr] = useState("");
   const [msg, setMsg] = useState("");
+  const [qmsg, setQmsg] = useState("");   // feedback for the buttons under the QR, shown right beside them
   const timer = useRef<number | undefined>(undefined);
   const url = typeof window === "undefined" ? "" : `${window.location.origin}/${lang}/pay/?c=${p.code}`;
   useEffect(() => {
@@ -52,8 +53,9 @@ function PaymentView({ lang, p }: { lang: Lang; p: Payment }) {
     // Gateway hook: when a payment gateway is connected, start the checkout for p.code here.
     say(t("Online payment is not switched on yet. This page and its QR code stay valid, so you can pay here as soon as it is ready.", "অনলাইন পেমেন্ট এখনও চালু হয়নি। এই পাতা ও QR কোড বৈধ থাকবে, চালু হলেই এখানে থেকে দিতে পারবেন।", "ऑनलाइन पेमेंट अभी चालू नहीं हुआ है। यह पेज और QR कोड वैध रहेंगे, चालू होते ही यहीं से दे सकेंगे।"));
   }
-  async function copy() { try { await navigator.clipboard.writeText(url); say(t("Link copied.", "লিংক কপি হয়েছে।", "लिंक कॉपी हो गया।")); } catch { say(t("Could not copy. Please copy it by hand.", "কপি করা গেল না। নিজে কপি করুন।", "कॉपी नहीं हो सका। कृपया खुद कॉपी करें।")); } }
-  function download() { const a = document.createElement("a"); a.href = qr; a.download = `payment-${p.code}.png`; document.body.appendChild(a); a.click(); a.remove(); }
+  const sayQ = (m: string) => { setQmsg(m); window.setTimeout(() => setQmsg(""), 4000); };
+  async function copy() { try { await navigator.clipboard.writeText(url); sayQ(t("Link copied.", "লিংক কপি হয়েছে।", "लिंक कॉपी हो गया।")); } catch { sayQ(t("Could not copy. Please copy it by hand.", "কপি করা গেল না। নিজে কপি করুন।", "कॉपी नहीं हो सका। कृपया खुद कॉपी करें।")); } }
+  function download() { const a = document.createElement("a"); a.href = qr; a.download = `payment-${p.code}.png`; document.body.appendChild(a); a.click(); a.remove(); sayQ(t("QR image saved.", "QR ছবি সেভ হয়েছে।", "QR इमेज सेव हो गई।")); }
 
   return (
     <section className="band">
@@ -86,6 +88,7 @@ function PaymentView({ lang, p }: { lang: Lang; p: Payment }) {
             <button type="button" className="btn line sm" onClick={copy}>{t("Copy link", "লিংক কপি", "लिंक कॉपी")}</button>
             <button type="button" className="btn line sm" onClick={download} disabled={!qr}>{t("Download QR", "QR ডাউনলোড", "QR डाउनलोड")}</button>
           </div>
+          <p className="sk-msg" role="status" aria-live="polite">{qmsg}</p>
           <p className="small sk-url">{url.replace(/^https?:\/\//, "")}</p>
         </div>
         <p className="small"><Link href={`/${lang}/account/#donations`}>{t("See all my payments →", "আমার সব পেমেন্ট দেখুন →", "मेरे सभी पेमेंट देखें →")}</Link></p>
