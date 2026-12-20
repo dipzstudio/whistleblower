@@ -854,3 +854,8 @@ main > .band:first-child { padding-top: clamp(0.9rem, 2vw, 1.6rem); }
   .cvx-story { padding: 1.2rem; }
   .cvx-share .sk { grid-template-columns: 1fr; }
 }
+@media (max-width: 520px) {
+  .sk .sk-row { flex-wrap: nowrap; justify-content: space-between; gap: .2rem; padding: 0 .2rem; }
+  .sk .sk-b { width: 4.3rem; }
+  .sk .sk-i { width: 48px; height: 48px; }
+}
