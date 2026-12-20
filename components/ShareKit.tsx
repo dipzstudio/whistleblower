@@ -46,16 +46,23 @@ async function makePoster(url: string, camp: Camp, lang: Lang): Promise<Blob> {
   for (const l of wrap(x, camp.title, 900, 3)) { x.fillText(l, W / 2, y); y += 52; }
   const qr = await QRCode.toDataURL(url, { width: 640, margin: 1, errorCorrectionLevel: "M", color: { dark: "#1b3a38", light: "#ffffff" } });
   const img = new Image(); img.src = qr; await img.decode();
-  const qy = Math.max(y + 30, 560), size = 560, qx = (W - size) / 2;
+  // Everything below the QR (caption, goal, link) needs about 270px; the QR shrinks to fit so nothing ever overlaps.
+  const pad = 34, foot = 290;
+  const qy = y + 50 + pad;
+  const size = Math.max(320, Math.min(560, H - foot - qy - pad));
+  const qx = (W - size) / 2;
   x.fillStyle = "#fff"; x.strokeStyle = "#d5e4e0"; x.lineWidth = 3;
-  x.beginPath(); x.roundRect(qx - 34, qy - 34, size + 68, size + 68, 36); x.fill(); x.stroke();
+  x.beginPath(); x.roundRect(qx - pad, qy - pad, size + pad * 2, size + pad * 2, 36); x.fill(); x.stroke();
   x.drawImage(img, qx, qy, size, size);
+  let fy = qy + size + pad + 70;
   x.fillStyle = "#2f7d78"; x.font = `600 50px ${font}`;
-  x.fillText(t("Scan to donate", "দান করতে স্ক্যান করুন", "दान के लिए स्कैन करें"), W / 2, qy + size + 100);
+  x.fillText(t("Scan to donate", "দান করতে স্ক্যান করুন", "दान के लिए स्कैन करें"), W / 2, fy);
+  fy += 66;
   x.fillStyle = "#23323a"; x.font = `500 38px ${font}`;
-  x.fillText(`${t("Goal", "লক্ষ্য", "लक्ष्य")} ${rupees(camp.goal)}`, W / 2, qy + size + 168);
+  x.fillText(`${t("Goal", "লক্ষ্য", "लक्ष्य")} ${rupees(camp.goal)}`, W / 2, fy);
+  fy += 62;
   x.fillStyle = "#5b6e76"; x.font = `400 30px ${font}`;
-  x.fillText(url.replace(/^https?:\/\//, ""), W / 2, H - 56);
+  x.fillText(url.replace(/^https?:\/\//, ""), W / 2, Math.min(fy, H - 40));
   return await new Promise<Blob>((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error("png"))), "image/png"));
 }
 
@@ -105,7 +112,7 @@ const Xi = () => (
   </svg>
 );
 
-export default function ShareKit({ lang, camp, compact }: { lang: Lang; camp: Camp; compact?: boolean }) {
+export default function ShareKit({ lang, camp, compact, editable }: { lang: Lang; camp: Camp; compact?: boolean; editable?: boolean }) {
   const t = t3(lang);
   const [url, setUrl] = useState("");
   const [qr, setQr] = useState("");
@@ -167,8 +174,17 @@ export default function ShareKit({ lang, camp, compact }: { lang: Lang; camp: Ca
       </div>
       <div className="sk-side">
         <p className="sk-h">{t("Share it where people will see it", "যেখানে মানুষ দেখবে সেখানে শেয়ার করুন", "जहाँ लोग देखेंगे वहाँ शेयर करें")}</p>
-        <label className="sk-lab" htmlFor={`sk-m-${camp.code}`}>{t("Your message (you can edit it)", "আপনার বার্তা (বদলাতে পারেন)", "आपका संदेश (आप बदल सकते हैं)")}</label>
-        <textarea id={`sk-m-${camp.code}`} className="sk-msgbox" rows={3} value={mine} onChange={(e) => setMine(e.target.value)} maxLength={400} />
+        {editable ? (
+          <>
+            <label className="sk-lab" htmlFor={`sk-m-${camp.code}`}>{t("Your message (you can edit it)", "আপনার বার্তা (বদলাতে পারেন)", "आपका संदेश (आप बदल सकते हैं)")}</label>
+            <textarea id={`sk-m-${camp.code}`} className="sk-msgbox" rows={3} value={mine} onChange={(e) => setMine(e.target.value)} maxLength={400} />
+          </>
+        ) : (
+          <>
+            <p className="sk-lab">{t("Message that goes with the link", "লিংকের সঙ্গে যে বার্তা যাবে", "लिंक के साथ जाने वाला संदेश")}</p>
+            <blockquote className="sk-quote">{text}</blockquote>
+          </>
+        )}
         <ul className="sk-row">
           {items.map((i) => (
             <li key={i.k}><button type="button" className="sk-b" onClick={i.go} aria-label={t("Share on ", "শেয়ার করুন: ", "शेयर करें: ") + i.label}><span className="sk-i" style={i.k === "wa" ? { background: "#25d366" } : i.k === "fb" ? { background: "#1877f2" } : undefined}>{i.icon}</span><span>{i.label}</span></button></li>

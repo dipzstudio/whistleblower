@@ -261,7 +261,7 @@ export default function AccountView({ lang }: { lang: Lang }) {
                                 : <><span>{t("Your shared link still shows the website’s default picture. Create a preview card with your QR code.", "আপনার শেয়ার করা লিংকে এখনও ওয়েবসাইটের সাধারণ ছবি দেখাচ্ছে। QR কোডসহ প্রিভিউ কার্ড তৈরি করুন।", "आपका शेयर किया लिंक अभी वेबसाइट की सामान्य तस्वीर दिखाता है। QR कोड वाला प्रीव्यू कार्ड बनाएँ।")}</span><button className="btn sm" disabled={cardBusy === f.code} onClick={() => makePreview(f)}>{cardBusy === f.code ? t("Creating…", "তৈরি হচ্ছে…", "बन रहा है…") : t("Create preview card", "প্রিভিউ কার্ড তৈরি করুন", "प्रीव्यू कार्ड बनाएँ")}</button></>}
                             </div>
                             {cardMsg && <p className="sk-msg" role="status">{cardMsg}</p>}
-                            <ShareKit lang={lang} camp={f} />
+                            <ShareKit lang={lang} camp={f} editable />
                           </div>
                         )}
                       </li>

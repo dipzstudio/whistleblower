@@ -107,7 +107,7 @@ function Wizard({ lang }: { lang: Lang }) {
       <div className="fr-ok"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg></div>
       <h2>{t("Your fundraiser is ready.", "আপনার তহবিল তৈরি।", "आपका फ़ंडरेज़र तैयार है।")}</h2>
       <p className="lede">{t("Share the QR code or the link. Anyone who scans it lands on your page and can donate.", "QR কোড বা লিংক শেয়ার করুন। যিনিই স্ক্যান করবেন তিনি আপনার পাতায় পৌঁছে দান করতে পারবেন।", "QR कोड या लिंक शेयर करें। जो भी स्कैन करेगा वह आपके पेज पर पहुँचकर दान कर सकेगा।")}</p>
-      <ShareKit lang={lang} camp={made} />
+      <ShareKit lang={lang} camp={made} editable />
       <div className="fr-next">
         <h3>{t("What happens next", "এরপর কী হবে", "आगे क्या होगा")}</h3>
         <ol className="fr-ol">
