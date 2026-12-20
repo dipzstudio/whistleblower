@@ -8,7 +8,7 @@ import LogoutButton from "./LogoutButton";
 import ShareKit from "./ShareKit";
 import { Progress, daysLeft } from "./CampaignView";
 
-type Me = { user: { name: string; email: string; phone: string | null; role: string }; donations: { id: number; amount: number; frequency: string; status: string; created_at: string; campaign_id: number | null; purpose: string }[]; requests: { id: number; type: string; status: string; created_at: string }[] };
+type Me = { user: { name: string; email: string; phone: string | null; role: string }; donations: { id: number; amount: number; frequency: string; status: string; created_at: string; campaign_id: number | null; purpose: string; code: string | null }[]; requests: { id: number; type: string; status: string; created_at: string }[] };
 type Fr = { code: string; category: string; title: string; beneficiary: string; goal: number; status: string; verified: boolean; ends_on: string | null; created_at: string; raised: number; donors: number };
 type Tab = "fundraisers" | "donations" | "requests" | "profile";
 
@@ -100,12 +100,12 @@ export default function AccountView({ lang }: { lang: Lang }) {
                 const left = daysLeft(f.ends_on);
                 return (
                   <li key={f.code} className="ac-card">
-                    <div className="ac-card-h"><div><p className="small" style={{ margin: 0 }}>{catName(lang, f.category)} · {fmt(f.created_at)}</p><h3><Link href={`/${lang}/give/?c=${f.code}`}>{f.title}</Link></h3></div>{statusChip(f)}</div>
+                    <div className="ac-card-h"><div><p className="small" style={{ margin: 0 }}>{catName(lang, f.category)} · {fmt(f.created_at)}</p><h3><Link href={`/${lang}/pay/?c=${f.code}`}>{f.title}</Link></h3></div>{statusChip(f)}</div>
                     <Progress raised={f.raised} goal={f.goal} />
                     <p className="small ac-meta"><b>{rupees(f.raised)}</b> {t("of", "/", "/")} {rupees(f.goal)} · {f.donors} {t(f.donors === 1 ? "donor" : "donors", "জন দাতা", "दानदाता")}{left !== null && f.status === "active" ? ` · ${t(`${left} days left`, `আর ${left} দিন`, `${left} दिन बाकी`)}` : ""}</p>
                     <div className="ac-act">
                       {f.status === "active" && <button className="btn sm" onClick={() => setShare(share === f.code ? "" : f.code)}>{share === f.code ? t("Hide QR and share", "QR ও শেয়ার লুকান", "QR और शेयर छिपाएँ") : t("QR and share", "QR ও শেয়ার", "QR और शेयर")}</button>}
-                      <Link className="btn line sm" href={`/${lang}/give/?c=${f.code}`}>{t("Open page", "পাতা খুলুন", "पेज खोलें")}</Link>
+                      <Link className="btn line sm" href={`/${lang}/pay/?c=${f.code}`}>{t("Open page", "পাতা খুলুন", "पेज खोलें")}</Link>
                       {f.status === "active" && <button className="btn line sm" onClick={() => { if (confirm(t("End this fundraiser? People will no longer be able to donate.", "এই তহবিল বন্ধ করবেন? আর কেউ দান করতে পারবেন না।", "यह फ़ंडरेज़र बंद करें? लोग दान नहीं कर पाएँगे।"))) setStatus(f, "closed"); }}>{t("End fundraiser", "তহবিল বন্ধ করুন", "फ़ंडरेज़र बंद करें")}</button>}
                       {f.status === "closed" && <button className="btn line sm" onClick={() => setStatus(f, "active")}>{t("Reopen", "আবার খুলুন", "फिर से खोलें")}</button>}
                     </div>
@@ -126,7 +126,7 @@ export default function AccountView({ lang }: { lang: Lang }) {
                 <li key={g.id}>
                   <span>{fmt(g.created_at)}</span>
                   <span>₹{g.amount.toLocaleString("en-IN")} · {g.frequency === "monthly" ? t("monthly", "মাসিক", "मासिक") : t("one time", "একবার", "एक बार")}{g.campaign_id ? " · " + t("fundraiser", "তহবিল", "फ़ंडरेज़र") : ""}</span>
-                  <span className="small">{g.status === "test" ? t("draft pledge", "খসড়া প্রতিশ্রুতি", "ड्राफ़्ट वादा") : g.status === "received" ? t("received", "পাওয়া গেছে", "प्राप्त") : g.status}</span>
+                  <span className="small">{g.code ? <Link href={`/${lang}/pay/?c=${g.code}`}>{g.status === "received" ? t("Paid", "পেমেন্ট হয়েছে", "भुगतान हुआ") : g.status === "pending" ? t("Open payment page", "পেমেন্টের পাতা", "पेमेंट पेज") : t("View", "দেখুন", "देखें")}</Link> : g.status === "test" ? t("draft pledge", "খসড়া প্রতিশ্রুতি", "ड्राफ़्ट वादा") : g.status}</span>
                 </li>
               ))}
             </ul>

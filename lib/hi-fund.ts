@@ -21,4 +21,6 @@ export const HI_NEW: Record<string, string> = {
  "You are giving to a fundraiser": "आप एक फ़ंडरेज़र में दान दे रहे हैं",
  "for ": "किसके लिए: ",
  "Back to the fundraiser →": "फ़ंडरेज़र पर वापस जाएँ →",
+ "Next you get your own payment page with a QR code. Online payment is not switched on yet.": "आगे आपको QR कोड के साथ अपना पेमेंट पेज मिलेगा। ऑनलाइन पेमेंट अभी चालू नहीं हुआ है।",
+ "Payment": "पेमेंट",
 };

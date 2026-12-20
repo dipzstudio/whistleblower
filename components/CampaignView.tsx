@@ -1,7 +1,9 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { api } from "@/lib/api";
+import { api, getToken } from "@/lib/api";
+import { useSite } from "@/lib/site";
+import { loginHref } from "./AuthGuard";
 import type { Lang } from "@/lib/i18n";
 import { t3, rupees, catName } from "@/lib/t3";
 import ShareKit from "./ShareKit";
@@ -15,28 +17,29 @@ export function Progress({ raised, goal }: { raised: number; goal: number }) {
   return <div className="pg" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}><b style={{ width: `${Math.max(pct, raised > 0 ? 3 : 0)}%` }} /></div>;
 }
 
-export default function CampaignView({ lang }: { lang: Lang }) {
+export default function CampaignView({ lang, c }: { lang: Lang; c: Campaign }) {
   const t = t3(lang);
-  const [c, setC] = useState<Campaign | null>(null);
-  const [state, setState] = useState<"load" | "ok" | "none" | "err">("load");
+  const site = useSite().donate;
+  const opts = (site?.amounts?.length ? site.amounts : [500, 1500, 5000]).map(String);
+  const [amount, setAmount] = useState("");
+  const [custom, setCustom] = useState("");
+  const [signedIn, setSignedIn] = useState<boolean | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  useEffect(() => { document.title = c.title + " · Whistle Blower Association"; }, [c.title]);
+  useEffect(() => { const sync = () => setSignedIn(!!getToken()); sync(); window.addEventListener("wba-auth", sync); return () => window.removeEventListener("wba-auth", sync); }, []);
+  useEffect(() => { setAmount((a) => a || opts[Math.min(1, opts.length - 1)]); /* eslint-disable-next-line */ }, [opts.join(",")]);
+  const value = amount === "other" ? Math.round(Number(custom)) : Number(amount);
 
-  useEffect(() => {
-    const code = new URLSearchParams(window.location.search).get("c") || "";
-    if (!code) { setState("none"); return; }
-    api("/api/campaign?c=" + encodeURIComponent(code)).then((r) => {
-      if (r.ok) { setC(r.data.campaign); setState("ok"); document.title = r.data.campaign.title + " · Whistle Blower Association"; }
-      else setState(r.status === 404 ? "none" : "err");
-    });
-  }, []);
-
-  if (state === "load") return <section className="band"><div className="wrap"><p className="small">{t("Loading…", "লোড হচ্ছে…", "लोड हो रहा है…")}</p></div></section>;
-  if (state !== "ok" || !c) return (
-    <section className="band"><div className="wrap">
-      <h1 style={{ fontSize: "clamp(2rem,4vw,3rem)" }}>{state === "err" ? t("We could not load this page.", "এই পাতা লোড করা গেল না।", "यह पेज लोड नहीं हो सका।") : t("We could not find this fundraiser.", "এই তহবিলটি খুঁজে পাওয়া গেল না।", "यह फ़ंडरेज़र नहीं मिला।")}</h1>
-      <p>{t("The link may be wrong or the fundraiser may have been removed.", "লিংকটি ভুল হতে পারে, অথবা তহবিলটি সরানো হয়েছে।", "हो सकता है लिंक गलत हो या फ़ंडरेज़र हटा दिया गया हो।")}</p>
-      <Link className="btn" href={`/${lang}/fundraise/`}>{t("Start a fundraiser", "তহবিল শুরু করুন", "फ़ंडरेज़र शुरू करें")}</Link>
-    </div></section>
-  );
+  // Every gift gets its own payment page (its own code and QR). The payment itself is switched on later with a gateway.
+  async function pay() {
+    if (!(value >= 10)) { setErr(t("Enter an amount of ₹10 or more", "₹১০ বা তার বেশি অঙ্ক লিখুন", "₹10 या उससे अधिक राशि लिखें")); return; }
+    setErr(""); setBusy(true);
+    const r = await api("/api/donate", { amount: value, frequency: "once", campaign: c.code });
+    if (r.ok && r.data.code) { window.location.href = `/${lang}/pay/?c=${r.data.code}`; return; }
+    setBusy(false);
+    setErr(r.status === 401 ? t("Your sign-in expired. Please sign in again.", "লগ ইন-এর মেয়াদ শেষ। আবার লগ ইন করুন।", "आपका साइन-इन समाप्त हो गया। फिर से साइन इन करें।") : t("Sorry, something went wrong. Please try again.", "দুঃখিত, কিছু সমস্যা হয়েছে। আবার চেষ্টা করুন।", "क्षमा करें, कुछ गड़बड़ हुई। फिर कोशिश करें।"));
+  }
 
   const left = daysLeft(c.ends_on);
   const ended = c.status !== "active" || left === 0;
@@ -66,8 +69,20 @@ export default function CampaignView({ lang }: { lang: Lang }) {
             <p className="small cv-meta">{c.donors} {t(c.donors === 1 ? "donor" : "donors", "জন দাতা", "दानदाता")}{left !== null ? ` · ${left > 0 ? t(`${left} days left`, `আর ${left} দিন`, `${left} दिन बाकी`) : t("ended", "শেষ", "समाप्त")}` : ""}</p>
             {ended
               ? <p className="msg" style={{ color: "var(--muted)" }}>{t("This fundraiser is not taking donations right now.", "এই তহবিল এখন দান নিচ্ছে না।", "यह फ़ंडरेज़र अभी दान नहीं ले रहा।")}</p>
-              : <Link className="btn donate wide" href={`/${lang}/donate/?c=${c.code}`}>{t("Donate to this fundraiser", "এই তহবিলে দান করুন", "इस फ़ंडरेज़र में दान करें")}</Link>}
-            <p className="small" style={{ marginTop: ".8rem" }}>{t("You will be asked to sign in before you give, so your receipt and history are saved.", "দেওয়ার আগে লগ ইন করতে হবে, যাতে আপনার রসিদ ও ইতিহাস সংরক্ষিত থাকে।", "देने से पहले साइन इन करना होगा, ताकि आपकी रसीद और इतिहास सुरक्षित रहे।")}</p>
+              : (
+                <div className="cv-pay">
+                  <p className="cv-pay-h">{t("Choose an amount", "অঙ্ক বেছে নিন", "राशि चुनें")}</p>
+                  <div className="fr-quick">
+                    {[...opts, "other"].map((v) => (<button type="button" key={v} className={amount === v ? "on" : ""} onClick={() => setAmount(v)}>{v === "other" ? t("Other", "অন্য", "अन्य") : "₹" + Number(v).toLocaleString("en-IN")}</button>))}
+                  </div>
+                  {amount === "other" && <div className="field" style={{ marginTop: ".8rem" }}><label htmlFor="cv-amt">{t("Your amount (₹)", "আপনার অঙ্ক (₹)", "आपकी राशि (₹)")}</label><input id="cv-amt" type="number" inputMode="numeric" min={10} value={custom} onChange={(e) => setCustom(e.target.value)} /></div>}
+                  {signedIn === false
+                    ? <Link className="btn donate wide" href={loginHref(lang)} style={{ marginTop: "1rem", textAlign: "center" }}>{t("Sign in to donate", "দান করতে লগ ইন করুন", "दान के लिए साइन इन करें")}</Link>
+                    : <button type="button" className="btn donate wide" style={{ marginTop: "1rem" }} disabled={busy || signedIn === null} onClick={pay}>{busy ? t("Creating your payment page…", "পেমেন্টের পাতা তৈরি হচ্ছে…", "पेमेंट पेज बन रहा है…") : t("Continue to payment", "পেমেন্টে এগিয়ে যান", "पेमेंट पर आगे बढ़ें") + (value >= 10 ? ` · ₹${value.toLocaleString("en-IN")}` : "")}</button>}
+                  {err && <p className="msg err" role="alert">{err}</p>}
+                </div>
+              )}
+            <p className="small" style={{ marginTop: ".8rem" }}>{t("You need a free account to give, so your receipt and history are saved. You get your own payment page with a QR code.", "দিতে বিনামূল্যের অ্যাকাউন্ট লাগে, যাতে রসিদ ও ইতিহাস সংরক্ষিত থাকে। আপনি QR কোডসহ নিজের পেমেন্টের পাতা পাবেন।", "देने के लिए मुफ़्त खाता चाहिए, ताकि रसीद और इतिहास सुरक्षित रहे। आपको QR कोड के साथ अपना पेमेंट पेज मिलेगा।")}</p>
           </div>
           <div className="cv-card">
             <ShareKit lang={lang} camp={c} compact />

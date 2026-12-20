@@ -5,7 +5,7 @@ import { api } from "@/lib/api";
 import type { Lang } from "@/lib/i18n";
 import { t3, rupees, CAT_ICON, catName } from "@/lib/t3";
 import AuthGuard from "./AuthGuard";
-import ShareKit from "./ShareKit";
+import ShareKit, { makeCard, campUrl } from "./ShareKit";
 
 type D = { category: string; beneficiary: string; relation: string; goal: string; place: string; phone: string; title: string; story: string; days: string; agree: boolean };
 const EMPTY: D = { category: "", beneficiary: "", relation: "", goal: "", place: "", phone: "", title: "", story: "", days: "60", agree: false };
@@ -72,7 +72,14 @@ function Wizard({ lang }: { lang: Lang }) {
     const ends = d.days === "0" ? "" : new Date(Date.now() + Number(d.days) * 864e5).toISOString().slice(0, 10);
     const r = await api("/api/campaigns", { category: d.category, title: d.title.trim(), beneficiary: d.beneficiary.trim(), relation: d.relation, goal, story: d.story.trim(), place: d.place.trim(), phone: d.phone.trim(), ends_on: ends, lang });
     setBusy(false);
-    if (r.ok) { try { localStorage.removeItem(DRAFT); } catch {} setMade({ code: r.data.code, title: d.title.trim(), beneficiary: d.beneficiary.trim(), goal, phone: d.phone.trim() }); window.scrollTo({ top: 0 }); }
+    if (r.ok) {
+      // Save the preview card (title + QR) so Facebook, X and WhatsApp show it for this link. Sharing still works if this fails.
+      try {
+        const blob = await makeCard(campUrl(r.data.code, lang), { code: r.data.code, title: d.title.trim(), beneficiary: d.beneficiary.trim(), goal }, lang);
+        const b64 = await new Promise<string>((res) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(",")[1] || ""); fr.readAsDataURL(blob); });
+        await api("/api/campaigns/card", { code: r.data.code, data: b64 });
+      } catch {}
+      try { localStorage.removeItem(DRAFT); } catch {} setMade({ code: r.data.code, title: d.title.trim(), beneficiary: d.beneficiary.trim(), goal, phone: d.phone.trim() }); window.scrollTo({ top: 0 }); }
     else if (r.status === 401) setErr(t("Your sign-in expired. Please sign in again.", "লগ ইন-এর মেয়াদ শেষ। আবার লগ ইন করুন।", "आपका साइन-इन समाप्त हो गया। फिर से साइन इन करें।"));
     else if (r.status === 429) setErr(t("Too many fundraisers in a short time. Please try again later.", "অল্প সময়ে অনেক তহবিল। পরে আবার চেষ্টা করুন।", "थोड़े समय में बहुत फ़ंडरेज़र। बाद में फिर कोशिश करें।"));
     else setErr(t("Sorry, we could not save it. Please check the details and try again.", "দুঃখিত, সংরক্ষণ করা গেল না। বিবরণ দেখে আবার চেষ্টা করুন।", "क्षमा करें, सेव नहीं हो सका। ब्योरा जाँचकर फिर कोशिश करें।"));
@@ -110,7 +117,7 @@ function Wizard({ lang }: { lang: Lang }) {
         </ol>
       </div>
       <div className="fr-nav">
-        <Link className="btn" href={`/${lang}/give/?c=${made.code}`}>{t("View my fundraiser page", "আমার তহবিলের পাতা দেখুন", "मेरा फ़ंडरेज़र पेज देखें")}</Link>
+        <Link className="btn" href={`/${lang}/pay/?c=${made.code}`}>{t("View my fundraiser page", "আমার তহবিলের পাতা দেখুন", "मेरा फ़ंडरेज़र पेज देखें")}</Link>
         <Link className="btn line" href={`/${lang}/account/`}>{t("Go to my account", "আমার অ্যাকাউন্টে যান", "मेरे खाते में जाएँ")}</Link>
       </div>
     </div>

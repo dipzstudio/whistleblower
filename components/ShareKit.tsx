@@ -6,7 +6,15 @@ import { t3, rupees } from "@/lib/t3";
 
 export type Camp = { code: string; title: string; beneficiary: string; goal: number };
 
-export const campUrl = (code: string, lang: Lang) => `${window.location.origin}/${lang}/give/?c=${code}`;
+// The QR code and the poster point straight at the payment page. Social posts use /s/CODE, a tiny page that carries the preview
+// (title, help message and QR card) for Facebook, X and WhatsApp and then sends people on to the payment page.
+export const campUrl = (code: string, lang: Lang) => `${window.location.origin}/${lang}/pay/?c=${code}`;
+export const shareLink = (code: string) => `${window.location.origin}/s/${code}`;
+export const helpMessage = (lang: Lang, camp: Camp) => t3(lang)(
+  `Please help ${camp.beneficiary}. “${camp.title}”. Every rupee counts. Scan the QR code or tap the link to donate safely through Whistle Blower Association.`,
+  `${camp.beneficiary}-কে সাহায্য করুন। “${camp.title}”। প্রতিটি টাকা কাজে লাগে। QR কোড স্ক্যান করুন বা লিংকে ট্যাপ করে হুইসেল ব্লোয়ার অ্যাসোসিয়েশনের মাধ্যমে নিরাপদে দান করুন।`,
+  `${camp.beneficiary} की मदद कीजिए। “${camp.title}”। हर रुपया काम आता है। QR कोड स्कैन करें या लिंक खोलकर व्हिसल ब्लोअर एसोसिएशन के ज़रिए सुरक्षित दान करें।`,
+);
 
 function wrap(ctx: CanvasRenderingContext2D, text: string, max: number, lines: number): string[] {
   const words = text.split(/\s+/); const out: string[] = []; let cur = "";
@@ -50,6 +58,36 @@ async function makePoster(url: string, camp: Camp, lang: Lang): Promise<Blob> {
   return await new Promise<Blob>((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error("png"))), "image/png"));
 }
 
+// Wide preview card (1200x630) shown by Facebook, X and WhatsApp when the link is shared. The QR is on the card itself.
+export async function makeCard(url: string, camp: Camp, lang: Lang): Promise<Blob> {
+  const t = t3(lang);
+  try { await (document as any).fonts?.ready; } catch {}
+  const W = 1200, H = 630, c = document.createElement("canvas"); c.width = W; c.height = H;
+  const x = c.getContext("2d")!;
+  const font = getComputedStyle(document.body).fontFamily;
+  x.fillStyle = "#f7fbfa"; x.fillRect(0, 0, W, H);
+  x.fillStyle = "#2f7d78"; x.fillRect(0, 0, 18, H);
+  x.textAlign = "left"; x.textBaseline = "alphabetic";
+  x.fillStyle = "#2f7d78"; x.font = `600 30px ${font}`;
+  x.fillText(t("Whistle Blower Association", "হুইসেল ব্লোয়ার অ্যাসোসিয়েশন", "व्हिसल ब्लोअर एसोसिएशन"), 64, 90);
+  x.fillStyle = "#23323a"; x.font = `600 54px ${font}`;
+  let y = 180;
+  for (const l of wrap(x, t(`Please help ${camp.beneficiary}`, `${camp.beneficiary}-কে সাহায্য করুন`, `${camp.beneficiary} की मदद कीजिए`), 660, 2)) { x.fillText(l, 64, y); y += 70; }
+  x.fillStyle = "#5b6e76"; x.font = `400 34px ${font}`; y += 6;
+  for (const l of wrap(x, camp.title, 660, 3)) { x.fillText(l, 64, y); y += 48; }
+  x.fillStyle = "#c9582c"; x.font = `600 36px ${font}`;
+  x.fillText(`${t("Goal", "লক্ষ্য", "लक्ष्य")} ${rupees(camp.goal)}`, 64, H - 70);
+  const qr = await QRCode.toDataURL(url, { width: 420, margin: 1, errorCorrectionLevel: "M", color: { dark: "#1b3a38", light: "#ffffff" } });
+  const img = new Image(); img.src = qr; await img.decode();
+  const size = 380, qx = W - size - 90, qy = 90;
+  x.fillStyle = "#fff"; x.strokeStyle = "#d5e4e0"; x.lineWidth = 3;
+  x.beginPath(); x.roundRect(qx - 26, qy - 26, size + 52, size + 52, 28); x.fill(); x.stroke();
+  x.drawImage(img, qx, qy, size, size);
+  x.textAlign = "center"; x.fillStyle = "#2f7d78"; x.font = `600 32px ${font}`;
+  x.fillText(t("Scan to donate", "দান করতে স্ক্যান করুন", "दान के लिए स्कैन करें"), qx + size / 2, qy + size + 80);
+  return await new Promise<Blob>((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error("png"))), "image/png"));
+}
+
 const Ig = () => (
   <svg viewBox="0 0 48 48" width="100%" height="100%" aria-hidden="true">
     <defs><linearGradient id="ig" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stopColor="#feda75" /><stop offset=".35" stopColor="#fa7e1e" /><stop offset=".6" stopColor="#d62976" /><stop offset=".85" stopColor="#962fbf" /><stop offset="1" stopColor="#4f5bd5" /></linearGradient></defs>
@@ -71,19 +109,17 @@ export default function ShareKit({ lang, camp, compact }: { lang: Lang; camp: Ca
   const [url, setUrl] = useState("");
   const [qr, setQr] = useState("");
   const [msg, setMsg] = useState("");
+  const [mine, setMine] = useState("");   // the help message, editable before sharing
   const timer = useRef<number | undefined>(undefined);
 
   useEffect(() => {
-    const u = campUrl(camp.code, lang); setUrl(u);
+    const u = campUrl(camp.code, lang); setUrl(u); setMine(helpMessage(lang, camp));
     QRCode.toDataURL(u, { width: 480, margin: 1, errorCorrectionLevel: "M", color: { dark: "#1b3a38", light: "#ffffff" } }).then(setQr).catch(() => {});
   }, [camp.code, lang]);
 
   const say = (m: string) => { setMsg(m); window.clearTimeout(timer.current); timer.current = window.setTimeout(() => setMsg(""), 5000); };
-  const text = t(
-    `Please help ${camp.beneficiary}: “${camp.title}”. Scan the QR code or open the link to donate through Whistle Blower Association.`,
-    `${camp.beneficiary}-কে সাহায্য করুন: “${camp.title}”। QR কোড স্ক্যান করুন বা লিংকে গিয়ে হুইসেল ব্লোয়ার অ্যাসোসিয়েশনের মাধ্যমে দান করুন।`,
-    `${camp.beneficiary} की मदद कीजिए: “${camp.title}”। QR कोड स्कैन करें या लिंक खोलकर व्हिसल ब्लोअर एसोसिएशन के ज़रिए दान करें।`,
-  );
+  const text = mine || helpMessage(lang, camp);
+  const link = typeof window === "undefined" ? "" : shareLink(camp.code);
   const open = (href: string) => window.open(href, "_blank", "noopener,noreferrer");
   const enc = encodeURIComponent;
 
@@ -103,41 +139,43 @@ export default function ShareKit({ lang, camp, compact }: { lang: Lang; camp: Ca
       const blob = await makePoster(url, camp, lang);
       const file = new File([blob], `fundraiser-${camp.code}.png`, { type: "image/png" });
       const nav = navigator as any;
-      if (nav.canShare && nav.canShare({ files: [file] })) { await nav.share({ files: [file], text: `${text} ${url}` }); return; }
+      if (nav.canShare && nav.canShare({ files: [file] })) { await nav.share({ files: [file], text: `${text} ${link}` }); return; }
       await download(blob);
-      try { await navigator.clipboard.writeText(`${text} ${url}`); } catch {}
+      try { await navigator.clipboard.writeText(`${text} ${link}`); } catch {}
       say(t("Poster saved and caption copied. Open Instagram, add the poster to a post or story and paste the caption.", "পোস্টার সেভ হয়েছে ও ক্যাপশন কপি হয়েছে। ইনস্টাগ্রামে গিয়ে পোস্টারটি পোস্ট বা স্টোরিতে দিন ও ক্যাপশন পেস্ট করুন।", "पोस्टर सेव हो गया और कैप्शन कॉपी हो गया। इंस्टाग्राम खोलकर पोस्ट या स्टोरी में पोस्टर लगाएँ और कैप्शन पेस्ट करें।"));
       open("https://www.instagram.com/");
     } catch (e: any) { if (e?.name !== "AbortError") say(t("Could not prepare the poster. Try “Download poster”.", "পোস্টার তৈরি করা গেল না। “পোস্টার ডাউনলোড” চেষ্টা করুন।", "पोस्टर नहीं बन सका। “पोस्टर डाउनलोड” आज़माएँ।")); }
   }
 
   const items: { k: string; label: string; icon: React.ReactNode; go: () => void }[] = [
-    { k: "fb", label: "Facebook", icon: <img src="/img/contact-fb.png" alt="" width="52" height="52" />, go: () => open(`https://www.facebook.com/sharer/sharer.php?u=${enc(url)}&quote=${enc(text)}`) },
+    { k: "fb", label: "Facebook", icon: <img src="/img/contact-fb.png" alt="" width="52" height="52" />, go: () => open(`https://www.facebook.com/sharer/sharer.php?u=${enc(link)}&quote=${enc(text)}`) },
     { k: "ig", label: "Instagram", icon: <Ig />, go: instagram },
-    { k: "x", label: "X", icon: <Xi />, go: () => open(`https://twitter.com/intent/tweet?text=${enc(text)}&url=${enc(url)}`) },
-    { k: "wa", label: "WhatsApp", icon: <img src="/img/contact-wa.png" alt="" width="52" height="52" />, go: () => open(`https://wa.me/?text=${enc(text + " " + url)}`) },
+    { k: "x", label: "X", icon: <Xi />, go: () => open(`https://twitter.com/intent/tweet?text=${enc(text)}&url=${enc(link)}`) },
+    { k: "wa", label: "WhatsApp", icon: <img src="/img/contact-wa.png" alt="" width="52" height="52" />, go: () => open(`https://wa.me/?text=${enc(text + " " + link)}`) },
   ];
 
   return (
     <div className={`sk${compact ? " compact" : ""}`}>
       <div className="sk-qr">
         {qr ? <img src={qr} alt={t("QR code that opens this fundraiser", "এই তহবিলের QR কোড", "इस फ़ंडरेज़र का QR कोड")} width="220" height="220" /> : <div className="sk-ph" />}
-        <p>{t("Scan to open the donation page", "দানের পাতা খুলতে স্ক্যান করুন", "दान का पेज खोलने के लिए स्कैन करें")}</p>
+        <p>{t("Scan to open the payment page", "পেমেন্টের পাতা খুলতে স্ক্যান করুন", "पेमेंट पेज खोलने के लिए स्कैन करें")}</p>
       </div>
       <div className="sk-side">
         <p className="sk-h">{t("Share it where people will see it", "যেখানে মানুষ দেখবে সেখানে শেয়ার করুন", "जहाँ लोग देखेंगे वहाँ शेयर करें")}</p>
+        <label className="sk-lab" htmlFor={`sk-m-${camp.code}`}>{t("Your message (you can edit it)", "আপনার বার্তা (বদলাতে পারেন)", "आपका संदेश (आप बदल सकते हैं)")}</label>
+        <textarea id={`sk-m-${camp.code}`} className="sk-msgbox" rows={3} value={mine} onChange={(e) => setMine(e.target.value)} maxLength={400} />
         <ul className="sk-row">
           {items.map((i) => (
             <li key={i.k}><button type="button" className="sk-b" onClick={i.go} aria-label={t("Share on ", "শেয়ার করুন: ", "शेयर करें: ") + i.label}><span className="sk-i" style={i.k === "wa" ? { background: "#25d366" } : i.k === "fb" ? { background: "#1877f2" } : undefined}>{i.icon}</span><span>{i.label}</span></button></li>
           ))}
         </ul>
         <div className="sk-act">
-          <button type="button" className="btn line sm" onClick={() => copy(url, t("Link copied.", "লিংক কপি হয়েছে।", "लिंक कॉपी हो गया।"))}>{t("Copy link", "লিংক কপি", "लिंक कॉपी")}</button>
+          <button type="button" className="btn line sm" onClick={() => copy(link, t("Link copied.", "লিংক কপি হয়েছে।", "लिंक कॉपी हो गया।"))}>{t("Copy link", "লিংক কপি", "लिंक कॉपी")}</button>
           <button type="button" className="btn line sm" onClick={() => download().catch(() => say(t("Could not make the poster.", "পোস্টার তৈরি হল না।", "पोस्टर नहीं बन सका।")))}>{t("Download poster", "পোস্টার ডাউনলোড", "पोस्टर डाउनलोड")}</button>
-          <button type="button" className="btn line sm" onClick={() => copy(`${text} ${url}`, t("Message copied.", "বার্তা কপি হয়েছে।", "संदेश कॉपी हो गया।"))}>{t("Copy message", "বার্তা কপি", "संदेश कॉपी")}</button>
+          <button type="button" className="btn line sm" onClick={() => copy(`${text} ${link}`, t("Message copied.", "বার্তা কপি হয়েছে।", "संदेश कॉपी हो गया।"))}>{t("Copy message", "বার্তা কপি", "संदेश कॉपी")}</button>
         </div>
         <p className="sk-msg" role="status" aria-live="polite">{msg}</p>
-        <p className="small sk-url">{url.replace(/^https?:\/\//, "")}</p>
+        <p className="small sk-url">{link.replace(/^https?:\/\//, "")}</p>
       </div>
     </div>
   );

@@ -677,3 +677,21 @@ a:focus:not(:focus-visible), button:focus:not(:focus-visible) { outline: none; }
   .ac-rows > li > span:first-child { grid-column: 1 / -1; color: var(--muted); font-size: .85rem; }
   .ac-card-h { flex-direction: column; gap: .4rem; }
 }
+
+/* payment page, share message box */
+.sk-lab { display: block; font-size: .85rem; color: var(--muted); margin-bottom: .3rem; }
+.sk-msgbox { width: 100%; font: inherit; font-size: .92rem; line-height: 1.5; color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: .55rem .7rem; margin-bottom: .9rem; resize: vertical; }
+.sk-msgbox:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(47, 125, 120, .15); }
+.cv-pay-h { font-weight: 600; margin: 0 0 .5rem; }
+.pm { max-width: 760px; display: grid; gap: 1.2rem; }
+.pm-card { background: #fff; border: 1px solid var(--rule); border-radius: 16px; padding: 1.4rem 1.5rem; }
+.pm-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; margin-bottom: .6rem; }
+.pm-amt { font-family: var(--serif); font-size: clamp(2.2rem, 6vw, 3.2rem); font-weight: 600; line-height: 1.1; margin: 0; }
+.pm-dl { display: grid; gap: .45rem; margin: 1rem 0 1.3rem; padding: 1rem 0; border-block: 1px dashed var(--rule); }
+.pm-dl div { display: grid; grid-template-columns: 9.5rem 1fr; gap: .8rem; }
+.pm-dl dt { color: var(--muted); font-size: .92rem; }
+.pm-dl dd { margin: 0; overflow-wrap: anywhere; }
+.pm-qr { text-align: center; }
+.pm-qr img, .pm-qr .sk-ph { display: block; width: 240px; height: 240px; margin: 0 auto 1rem; border: 1px solid var(--rule); border-radius: 12px; padding: 6px; background: #fff; }
+.pm-qr p { margin-inline: auto; }
+@media (max-width: 760px) { .pm-dl div { grid-template-columns: 1fr; gap: 0; } }

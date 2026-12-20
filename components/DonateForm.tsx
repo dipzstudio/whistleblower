@@ -37,6 +37,7 @@ export default function DonateForm({ lang }: { lang: Lang }) {
     if (Object.keys(problems).length) return;
     setState("busy");
     const r = await api("/api/donate", { amount: value, frequency: freq, purpose: fd.get("purpose") || "general", campaign: camp?.code });
+    if (r.ok && r.data.code) { window.location.href = `/${lang}/pay/?c=${r.data.code}`; return; }
     setState(r.ok ? "done" : "err");
   }
 
@@ -45,7 +46,7 @@ export default function DonateForm({ lang }: { lang: Lang }) {
       <div className="done" role="status">
         <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M7.5 12.5l3 3 6-7" /></svg>
         <h3>{t("Thank you.", "ধন্যবাদ।")}</h3>
-        {camp && <p><Link href={`/${lang}/give/?c=${camp.code}`}>{t("Back to the fundraiser →", "তহবিলের পাতায় ফিরুন →")}</Link></p>}
+        {camp && <p><Link href={`/${lang}/pay/?c=${camp.code}`}>{t("Back to the fundraiser →", "তহবিলের পাতায় ফিরুন →")}</Link></p>}
         <p>{t("Your pledge is saved. This draft site does not take real payments yet, so no money has moved.", "আপনার প্রতিশ্রুতি সংরক্ষিত হয়েছে। এই খসড়া সাইটে এখনও আসল পেমেন্ট নেওয়া হয় না, তাই কোনো টাকা কাটা হয়নি।")}</p>
       </div>
     );
@@ -96,7 +97,7 @@ export default function DonateForm({ lang }: { lang: Lang }) {
       <button className="btn wide" disabled={state === "busy"}>
         {t("Donate", "দান করুন")} {value >= 10 ? `₹${value.toLocaleString("en-IN")}` : ""}{freq === "monthly" ? t(" a month", " প্রতি মাসে") : ""}
       </button>
-      <p className="small" style={{ marginTop: "0.8rem" }}>{t("Draft: no payment is taken yet.", "খসড়া: এখনও কোনো পেমেন্ট নেওয়া হয় না।")}</p>
+      <p className="small" style={{ marginTop: "0.8rem" }}>{t("Next you get your own payment page with a QR code. Online payment is not switched on yet.", "এরপর QR কোডসহ আপনার নিজের পেমেন্টের পাতা পাবেন। অনলাইন পেমেন্ট এখনও চালু হয়নি।")}</p>
       {state === "err" && <p className="msg err" role="alert">{t("Sorry, something went wrong. Please try again.", "দুঃখিত, কিছু সমস্যা হয়েছে। আবার চেষ্টা করুন।")}</p>}
     </form>
   );
