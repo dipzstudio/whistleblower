@@ -700,3 +700,5 @@ a:focus:not(:focus-visible), button:focus:not(:focus-visible) { outline: none; }
 .ac-card-prev.ok { background: #eef7f5; border: 1px solid #cfe5e1; }
 .ac-card-prev img { border-radius: 6px; border: 1px solid var(--rule); height: auto; }
 .ac-card-prev span { flex: 1 1 240px; }
+.cv-login { margin-top: 1rem; padding: 1rem 1.1rem; border-radius: 12px; background: #eef7f5; border: 1px solid #cfe5e1; }
+.cv-login p { margin: 0 0 .8rem; }

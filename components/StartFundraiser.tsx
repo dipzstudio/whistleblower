@@ -69,7 +69,7 @@ function Wizard({ lang }: { lang: Lang }) {
   async function publish() {
     if (!check(3)) return;
     setBusy(true); setErr("");
-    const ends = d.days === "0" ? "" : new Date(Date.now() + Number(d.days) * 864e5).toISOString().slice(0, 10);
+    const ends = d.days === "0" ? "" : (() => { const e = new Date(); e.setDate(e.getDate() + Number(d.days)); return `${e.getFullYear()}-${String(e.getMonth() + 1).padStart(2, "0")}-${String(e.getDate()).padStart(2, "0")}`; })();
     const r = await api("/api/campaigns", { category: d.category, title: d.title.trim(), beneficiary: d.beneficiary.trim(), relation: d.relation, goal, story: d.story.trim(), place: d.place.trim(), phone: d.phone.trim(), ends_on: ends, lang });
     setBusy(false);
     if (r.ok) {

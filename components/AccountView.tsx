@@ -6,7 +6,7 @@ import type { Lang } from "@/lib/i18n";
 import { t3, rupees, catName } from "@/lib/t3";
 import LogoutButton from "./LogoutButton";
 import ShareKit, { makeCard, campUrl } from "./ShareKit";
-import { Progress, daysLeft } from "./CampaignView";
+import { Progress, daysLeft, leftText } from "./CampaignView";
 
 type Me = { user: { name: string; email: string; phone: string | null; role: string }; donations: { id: number; amount: number; frequency: string; status: string; created_at: string; campaign_id: number | null; purpose: string; code: string | null }[]; requests: { id: number; type: string; status: string; created_at: string }[] };
 type Fr = { code: string; category: string; title: string; beneficiary: string; goal: number; status: string; verified: boolean; ends_on: string | null; created_at: string; raised: number; donors: number; card_url?: string | null };
@@ -119,7 +119,7 @@ export default function AccountView({ lang }: { lang: Lang }) {
                   <li key={f.code} className="ac-card">
                     <div className="ac-card-h"><div><p className="small" style={{ margin: 0 }}>{catName(lang, f.category)} · {fmt(f.created_at)}</p><h3><Link href={`/${lang}/pay/?c=${f.code}`}>{f.title}</Link></h3></div>{statusChip(f)}</div>
                     <Progress raised={f.raised} goal={f.goal} />
-                    <p className="small ac-meta"><b>{rupees(f.raised)}</b> {t("of", "/", "/")} {rupees(f.goal)} · {f.donors} {t(f.donors === 1 ? "donor" : "donors", "জন দাতা", "दानदाता")}{left !== null && f.status === "active" ? ` · ${t(`${left} days left`, `আর ${left} দিন`, `${left} दिन बाकी`)}` : ""}</p>
+                    <p className="small ac-meta"><b>{rupees(f.raised)}</b> {t("of", "/", "/")} {rupees(f.goal)} · {f.donors} {t(f.donors === 1 ? "donor" : "donors", "জন দাতা", "दानदाता")}{left !== null && f.status === "active" ? ` · ${leftText(t, left)}` : ""}</p>
                     <div className="ac-act">
                       {f.status === "active" && <button className="btn sm" onClick={() => setShare(share === f.code ? "" : f.code)}>{share === f.code ? t("Hide QR and share", "QR ও শেয়ার লুকান", "QR और शेयर छिपाएँ") : t("QR and share", "QR ও শেয়ার", "QR और शेयर")}</button>}
                       <Link className="btn line sm" href={`/${lang}/pay/?c=${f.code}`}>{t("Open page", "পাতা খুলুন", "पेज खोलें")}</Link>
