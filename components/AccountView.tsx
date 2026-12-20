@@ -5,11 +5,11 @@ import { api, getToken, setToken } from "@/lib/api";
 import type { Lang } from "@/lib/i18n";
 import { t3, rupees, catName } from "@/lib/t3";
 import LogoutButton from "./LogoutButton";
-import ShareKit from "./ShareKit";
+import ShareKit, { makeCard, campUrl } from "./ShareKit";
 import { Progress, daysLeft } from "./CampaignView";
 
 type Me = { user: { name: string; email: string; phone: string | null; role: string }; donations: { id: number; amount: number; frequency: string; status: string; created_at: string; campaign_id: number | null; purpose: string; code: string | null }[]; requests: { id: number; type: string; status: string; created_at: string }[] };
-type Fr = { code: string; category: string; title: string; beneficiary: string; goal: number; status: string; verified: boolean; ends_on: string | null; created_at: string; raised: number; donors: number };
+type Fr = { code: string; category: string; title: string; beneficiary: string; goal: number; status: string; verified: boolean; ends_on: string | null; created_at: string; raised: number; donors: number; card_url?: string | null };
 type Tab = "fundraisers" | "donations" | "requests" | "profile";
 
 export default function AccountView({ lang }: { lang: Lang }) {
@@ -19,6 +19,23 @@ export default function AccountView({ lang }: { lang: Lang }) {
   const [state, setState] = useState<"load" | "ok" | "err">("load");
   const [tab, setTab] = useState<Tab>("fundraisers");
   const [share, setShare] = useState("");
+  const [cardBusy, setCardBusy] = useState("");
+  const [cardMsg, setCardMsg] = useState("");
+
+  // Draws the preview card (title + QR) in the browser and saves it, so shared links show it on Facebook, X and WhatsApp.
+  async function makePreview(f: Fr) {
+    setCardBusy(f.code); setCardMsg("");
+    try {
+      const blob = await makeCard(campUrl(f.code, lang), f, lang);
+      const b64 = await new Promise<string>((res) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(",")[1] || ""); fr.readAsDataURL(blob); });
+      const r = await api("/api/campaigns/card", { code: f.code, data: b64 });
+      if (!r.ok) throw new Error("save");
+      setFrs((x) => x.map((y) => (y.code === f.code ? { ...y, card_url: r.data.card_url } : y)));
+      setCardMsg(t("Preview card created. Shared links now show your QR card.", "প্রিভিউ কার্ড তৈরি হয়েছে। এখন শেয়ার করা লিংকে আপনার QR কার্ড দেখাবে।", "प्रीव्यू कार्ड बन गया। अब शेयर किए गए लिंक पर आपका QR कार्ड दिखेगा।"));
+    } catch { setCardMsg(t("Could not create the preview card. Please try again.", "প্রিভিউ কার্ড তৈরি করা গেল না। আবার চেষ্টা করুন।", "प्रीव्यू कार्ड नहीं बन सका। फिर कोशिश करें।")); }
+    setCardBusy("");
+    setTimeout(() => setCardMsg(""), 5000);
+  }
 
   const load = () => Promise.all([api("/api/me"), api("/api/campaigns/mine")]).then(([a, b]) => {
     if (a.status === 401) { setToken(null); window.location.replace(`/${lang}/login/?next=${encodeURIComponent(`/${lang}/account/`)}`); return; }
@@ -109,7 +126,17 @@ export default function AccountView({ lang }: { lang: Lang }) {
                       {f.status === "active" && <button className="btn line sm" onClick={() => { if (confirm(t("End this fundraiser? People will no longer be able to donate.", "এই তহবিল বন্ধ করবেন? আর কেউ দান করতে পারবেন না।", "यह फ़ंडरेज़र बंद करें? लोग दान नहीं कर पाएँगे।"))) setStatus(f, "closed"); }}>{t("End fundraiser", "তহবিল বন্ধ করুন", "फ़ंडरेज़र बंद करें")}</button>}
                       {f.status === "closed" && <button className="btn line sm" onClick={() => setStatus(f, "active")}>{t("Reopen", "আবার খুলুন", "फिर से खोलें")}</button>}
                     </div>
-                    {share === f.code && <div className="ac-share"><ShareKit lang={lang} camp={f} /></div>}
+                    {share === f.code && (
+                      <div className="ac-share">
+                        <div className={`ac-card-prev${f.card_url ? " ok" : ""}`}>
+                          {f.card_url
+                            ? <><img src={f.card_url} alt="" width="160" height="84" /><span>{t("Preview card is ready. This is what Facebook, X and WhatsApp show for your link.", "প্রিভিউ কার্ড তৈরি। ফেসবুক, X ও হোয়াটসঅ্যাপে আপনার লিংকে এটাই দেখাবে।", "प्रीव्यू कार्ड तैयार है। फ़ेसबुक, X और व्हाट्सऐप पर आपके लिंक के साथ यही दिखेगा।")}</span><button className="btn line sm" disabled={cardBusy === f.code} onClick={() => makePreview(f)}>{t("Refresh card", "কার্ড নতুন করুন", "कार्ड रीफ़्रेश करें")}</button></>
+                            : <><span>{t("Your shared link still shows the website’s default picture. Create a preview card with your QR code.", "আপনার শেয়ার করা লিংকে এখনও ওয়েবসাইটের সাধারণ ছবি দেখাচ্ছে। QR কোডসহ প্রিভিউ কার্ড তৈরি করুন।", "आपका शेयर किया लिंक अभी वेबसाइट की सामान्य तस्वीर दिखाता है। QR कोड वाला प्रीव्यू कार्ड बनाएँ।")}</span><button className="btn sm" disabled={cardBusy === f.code} onClick={() => makePreview(f)}>{cardBusy === f.code ? t("Creating…", "তৈরি হচ্ছে…", "बन रहा है…") : t("Create preview card", "প্রিভিউ কার্ড তৈরি করুন", "प्रीव्यू कार्ड बनाएँ")}</button></>}
+                        </div>
+                        {cardMsg && <p className="sk-msg" role="status">{cardMsg}</p>}
+                        <ShareKit lang={lang} camp={f} />
+                      </div>
+                    )}
                   </li>
                 );
               })}

@@ -695,3 +695,8 @@ a:focus:not(:focus-visible), button:focus:not(:focus-visible) { outline: none; }
 .pm-qr img, .pm-qr .sk-ph { display: block; width: 240px; height: 240px; margin: 0 auto 1rem; border: 1px solid var(--rule); border-radius: 12px; padding: 6px; background: #fff; }
 .pm-qr p { margin-inline: auto; }
 @media (max-width: 760px) { .pm-dl div { grid-template-columns: 1fr; gap: 0; } }
+
+.ac-card-prev { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem 1rem; padding: .9rem 1rem; border: 1px dashed var(--line); border-radius: 12px; background: #fffaf3; font-size: .92rem; }
+.ac-card-prev.ok { background: #eef7f5; border: 1px solid #cfe5e1; }
+.ac-card-prev img { border-radius: 6px; border: 1px solid var(--rule); height: auto; }
+.ac-card-prev span { flex: 1 1 240px; }
