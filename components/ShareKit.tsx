@@ -140,7 +140,10 @@ export default function ShareKit({ lang, camp, compact }: { lang: Lang; camp: Ca
       const blob = await makePoster(url, camp, lang);
       const file = new File([blob], `fundraiser-${camp.code}.png`, { type: "image/png" });
       const nav = navigator as any;
-      if (nav.canShare && nav.canShare({ files: [file] })) { await nav.share({ files: [file], text: `${text} ${link}` }); return; }
+      if (nav.canShare && nav.canShare({ files: [file] })) {
+        try { await nav.share({ files: [file], text: `${text} ${link}` }); return; }
+        catch (e: any) { if (e?.name === "AbortError") return; /* share sheet refused: use the save-and-copy route below */ }
+      }
       await download(blob);
       try { await navigator.clipboard.writeText(`${text} ${link}`); } catch {}
       say(t("Poster saved and caption copied. Open Instagram, add the poster to a post or story and paste the caption.", "পোস্টার সেভ হয়েছে ও ক্যাপশন কপি হয়েছে। ইনস্টাগ্রামে গিয়ে পোস্টারটি পোস্ট বা স্টোরিতে দিন ও ক্যাপশন পেস্ট করুন।", "पोस्टर सेव हो गया और कैप्शन कॉपी हो गया। इंस्टाग्राम खोलकर पोस्ट या स्टोरी में पोस्टर लगाएँ और कैप्शन पेस्ट करें।"));
