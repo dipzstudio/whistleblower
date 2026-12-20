@@ -1,14 +1,15 @@
 "use client";
 import { tr } from "@/lib/i18n";
 import { useEffect, useState } from "react";
-import { api, getToken } from "@/lib/api";
+import { api } from "@/lib/api";
+import Link from "next/link";
 import Select from "./Select";
 import type { Lang } from "@/lib/i18n";
 import { useSite, tx } from "@/lib/site";
 
 export default function DonateForm({ lang }: { lang: Lang }) {
   const t = (en: string, bn: string) => tr(lang, en, bn);
-  const [signedIn, setSignedIn] = useState(false);
+  const [camp, setCamp] = useState<{ code: string; title: string; beneficiary: string } | null>(null);
   const [amount, setAmount] = useState("1500");
   const [custom, setCustom] = useState("");
   const [freq, setFreq] = useState("monthly");
@@ -20,21 +21,22 @@ export default function DonateForm({ lang }: { lang: Lang }) {
   useEffect(() => { setAmount((a) => (a === "other" || opts.includes(a) ? a : opts[Math.min(1, opts.length - 1)])); /* eslint-disable-next-line */ }, [opts.join(",")]);
   const value = amount === "other" ? Number(custom) : Number(amount);
 
-  useEffect(() => { setSignedIn(!!getToken()); }, []);
+  // /donate/?c=CODE: this gift goes to one fundraiser.
+  useEffect(() => {
+    const code = new URLSearchParams(window.location.search).get("c");
+    if (!code) return;
+    api("/api/campaign?c=" + encodeURIComponent(code)).then((r) => { if (r.ok && r.data.campaign.status === "active") setCamp(r.data.campaign); });
+  }, []);
 
   async function go(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const fd = new FormData(e.currentTarget);
     const problems: Record<string, string> = {};
     if (!(value >= 10)) problems.cust = t("Enter an amount of ₹10 or more", "₹১০ বা তার বেশি অঙ্ক লিখুন");
-    if (!signedIn) {
-      if (!String(fd.get("name") ?? "").trim()) problems.dn = t("Please fill this in", "এটি পূরণ করুন");
-      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(fd.get("email") ?? "").trim())) problems.de = t("Enter a valid email address", "সঠিক ইমেল ঠিকানা লিখুন");
-    }
     setBad(problems);
     if (Object.keys(problems).length) return;
     setState("busy");
-    const r = await api("/api/donate", { amount: value, frequency: freq, purpose: fd.get("purpose") || "general", name: fd.get("name"), email: fd.get("email") });
+    const r = await api("/api/donate", { amount: value, frequency: freq, purpose: fd.get("purpose") || "general", campaign: camp?.code });
     setState(r.ok ? "done" : "err");
   }
 
@@ -43,12 +45,20 @@ export default function DonateForm({ lang }: { lang: Lang }) {
       <div className="done" role="status">
         <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M7.5 12.5l3 3 6-7" /></svg>
         <h3>{t("Thank you.", "ধন্যবাদ।")}</h3>
+        {camp && <p><Link href={`/${lang}/give/?c=${camp.code}`}>{t("Back to the fundraiser →", "তহবিলের পাতায় ফিরুন →")}</Link></p>}
         <p>{t("Your pledge is saved. This draft site does not take real payments yet, so no money has moved.", "আপনার প্রতিশ্রুতি সংরক্ষিত হয়েছে। এই খসড়া সাইটে এখনও আসল পেমেন্ট নেওয়া হয় না, তাই কোনো টাকা কাটা হয়নি।")}</p>
       </div>
     );
 
   return (
     <form onSubmit={go} noValidate className="form">
+      {camp && (
+        <div className="don-camp">
+          <small>{t("You are giving to a fundraiser", "আপনি একটি তহবিলে দিচ্ছেন")}</small>
+          <b>{camp.title}</b>
+          <span>{t("for ", "যাঁর জন্য: ")}{camp.beneficiary}</span>
+        </div>
+      )}
       <fieldset className="amounts">
         <legend>{t("How often", "কতবার")}</legend>
         {[["monthly", t("Every month", "প্রতি মাসে")], ["once", t("Just once", "শুধু একবার")]].map(([v, l]) => (
@@ -83,12 +93,6 @@ export default function DonateForm({ lang }: { lang: Lang }) {
           { v: "festival", l: t("Festival giving", "উৎসবে দান") },
         ]} />
       </div>
-      {!signedIn && (
-        <>
-          <div className={`field${bad.dn ? " bad" : ""}`}><label htmlFor="f-dn">{t("Your name", "আপনার নাম")}<span className="req" aria-hidden="true"> *</span></label><input id="f-dn" name="name" autoComplete="name" />{bad.dn && <p className="ferr" role="alert">{bad.dn}</p>}</div>
-          <div className={`field${bad.de ? " bad" : ""}`}><label htmlFor="f-de">{t("Email, for your receipt", "ইমেল, রসিদের জন্য")}<span className="req" aria-hidden="true"> *</span></label><input id="f-de" name="email" type="email" autoComplete="email" />{bad.de && <p className="ferr" role="alert">{bad.de}</p>}</div>
-        </>
-      )}
       <button className="btn wide" disabled={state === "busy"}>
         {t("Donate", "দান করুন")} {value >= 10 ? `₹${value.toLocaleString("en-IN")}` : ""}{freq === "monthly" ? t(" a month", " প্রতি মাসে") : ""}
       </button>

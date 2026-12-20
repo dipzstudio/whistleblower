@@ -1,4 +1,4 @@
-import Link from "next/link";
+import AuthLink from "@/components/AuthLink";
 import { getLang, type P } from "@/lib/page";
 import AuthGate from "@/components/AuthGate";
 import Form from "@/components/Form";
@@ -13,9 +13,9 @@ export default async function Signup({ params }: P) {
     <AuthGate to={L("/account/")} />
     <FormPage
       kicker={t("Create an account", "অ্যাকাউন্ট খুলুন")}
-      title={t("Join as a member.", "সদস্য হিসেবে যোগ দিন।")}
-      lede={t("An account keeps your donation history in one place and lets us send your receipts.", "অ্যাকাউন্টে আপনার সব দানের হিসাব এক জায়গায় থাকে, আর আমরা রসিদ পাঠাতে পারি।")}
-      aside={<p>{t("Already a member? ", "আগেই সদস্য? ")}<Link href={L("/login")}>{t("Sign in", "লগ ইন")}</Link></p>}
+      title={t("Create your free account.", "বিনামূল্যে অ্যাকাউন্ট খুলুন।")}
+      lede={t("One simple account for everything: donate, start a fundraiser, ask for support and keep track of it all in one place. No special role needed.", "সবকিছুর জন্য একটাই সহজ অ্যাকাউন্ট: দান করুন, তহবিল শুরু করুন, সাহায্য চান, আর সবকিছুর হিসাব এক জায়গায় রাখুন। আলাদা কোনো ভূমিকা লাগে না।")}
+      aside={<p>{t("Already have an account? ", "আগেই অ্যাকাউন্ট আছে? ")}<AuthLink href={L("/login")}>{t("Sign in", "লগ ইন")}</AuthLink></p>}
     >
       <Form endpoint="/api/auth/signup" wrapData={false} redirect={L("/account/")}
         submit={t("Create account", "অ্যাকাউন্ট খুলুন")} ok="" err={t("Sorry, could not create the account.", "দুঃখিত, অ্যাকাউন্ট খোলা গেল না।")}

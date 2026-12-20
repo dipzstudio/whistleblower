@@ -16,6 +16,7 @@ import AiHub from "./pages/AiHub";
 import Team from "./pages/Team";
 import Audit from "./pages/Audit";
 import Infra from "./pages/Infra";
+import Fundraisers from "./pages/Fundraisers";
 
 export type OverviewData = { users: any[]; donations: any[]; submissions: any[]; chats: any[] };
 type Shell = { me: Me; overview: OverviewData | null; reloadOverview: () => void; go: (id: string) => void };
@@ -27,6 +28,7 @@ const MANAGE: Item[] = [
   { id: "overview", label: "Overview", icon: "home", keywords: "dashboard home summary" },
   { id: "requests", label: "Requests", icon: "inbox", keywords: "help adopt volunteer contact fundraise festival forms inbox" },
   { id: "donations", label: "Donations", icon: "rupee", keywords: "payments money history" },
+  { id: "fundraisers", label: "Fundraisers", icon: "heart", keywords: "campaigns qr verify raise money cases" },
   { id: "members", label: "Members", icon: "users", keywords: "people users accounts" },
   { id: "content", label: "Site content", icon: "edit", keywords: "banner contact stories faq text office map" },
   { id: "media", label: "Pictures", icon: "image", keywords: "images photos upload media" },
@@ -175,6 +177,7 @@ function Portal({ me, onOut }: { me: Me; onOut: () => void }) {
       case "overview": return <Overview />;
       case "requests": return <Requests />;
       case "donations": return <Donations />;
+      case "fundraisers": return <Fundraisers />;
       case "members": return <Members />;
       case "content": return <Content />;
       case "media": return <Media />;

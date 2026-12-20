@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getLang, type P } from "@/lib/page";
 import DonateForm from "@/components/DonateForm";
+import AuthGuard from "@/components/AuthGuard";
 
 export async function generateMetadata({ params }: P) { const { t } = await getLang(params); return { title: t("Donate", "দান করুন") }; }
 
@@ -33,7 +34,9 @@ export default async function Donate({ params }: P) {
           </p>
         </div>
         <div className="c-6" style={{ gridColumn: "7 / span 6" }}>
-          <DonateForm lang={lang} />
+          <AuthGuard lang={lang} why={t("Giving needs a free account, so your receipt and your giving history are always saved for you.", "দান করতে বিনামূল্যের অ্যাকাউন্ট লাগে, যাতে আপনার রসিদ ও দানের ইতিহাস সবসময় সংরক্ষিত থাকে।")}>
+            <DonateForm lang={lang} />
+          </AuthGuard>
         </div>
       </div>
     </section>

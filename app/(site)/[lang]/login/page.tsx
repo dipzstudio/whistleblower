@@ -1,4 +1,4 @@
-import Link from "next/link";
+import AuthLink from "@/components/AuthLink";
 import { getLang, type P } from "@/lib/page";
 import AuthGate from "@/components/AuthGate";
 import Form from "@/components/Form";
@@ -14,8 +14,8 @@ export default async function Login({ params }: P) {
     <FormPage
       kicker={t("Sign in", "লগ ইন")}
       title={t("Welcome back.", "আবার স্বাগতম।")}
-      lede={t("Sign in to see your donations and manage your details.", "আপনার দান দেখতে ও তথ্য বদলাতে লগ ইন করুন।")}
-      aside={<p>{t("New here? ", "নতুন? ")}<Link href={L("/signup")}>{t("Create an account", "অ্যাকাউন্ট খুলুন")}</Link></p>}
+      lede={t("Sign in to donate, start a fundraiser, ask for support or see your history. Everyone signs in the same way.", "দান করতে, তহবিল শুরু করতে, সাহায্য চাইতে বা আপনার ইতিহাস দেখতে লগ ইন করুন। সবাই একইভাবে লগ ইন করেন।")}
+      aside={<p>{t("New here? ", "নতুন? ")}<AuthLink href={L("/signup")}>{t("Create an account", "অ্যাকাউন্ট খুলুন")}</AuthLink></p>}
     >
       <Form endpoint="/api/auth/login" wrapData={false} redirect={L("/account/")}
         submit={t("Sign in", "লগ ইন")} ok="" err={t("Sorry, could not sign in.", "দুঃখিত, লগ ইন করা গেল না।")}

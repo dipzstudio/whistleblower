@@ -63,7 +63,12 @@ export default function Form({ endpoint, extra, wrapData = true, fields, submit,
     const r = await api(endpoint, body);
     if (r.ok) {
       if (r.data.token) setToken(r.data.token);
-      if (redirect) { window.location.href = redirect; return; }
+      if (redirect) {
+        // Sign in / sign up can send people back to the page they came from (?next=/en/fundraise/start/). Only our own pages are allowed.
+        const next = new URLSearchParams(window.location.search).get("next");
+        window.location.href = next && /^\/(en|bn|hi)\/[\w\-./?=&%]*$/.test(next) && !next.includes("//") ? next : redirect;
+        return;
+      }
       setState("ok");
       setMsg(ok);
     } else {

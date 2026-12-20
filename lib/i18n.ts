@@ -1,4 +1,6 @@
-import { HI } from "./hi";
+import { HI as HI0 } from "./hi";
+import { HI_NEW } from "./hi-fund";
+const HI: Record<string, string> = { ...HI0, ...HI_NEW };
 
 export const langs = ["en", "bn", "hi"] as const;
 export type Lang = (typeof langs)[number];
