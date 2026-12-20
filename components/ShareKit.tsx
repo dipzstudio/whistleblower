@@ -128,7 +128,7 @@ export default function ShareKit({ lang, camp, compact }: { lang: Lang; camp: Ca
         <p className="sk-h">{t("Share it where people will see it", "যেখানে মানুষ দেখবে সেখানে শেয়ার করুন", "जहाँ लोग देखेंगे वहाँ शेयर करें")}</p>
         <ul className="sk-row">
           {items.map((i) => (
-            <li key={i.k}><button type="button" className="sk-b" onClick={i.go} aria-label={t("Share on ", "শেয়ার করুন: ", "शेयर करें: ") + i.label}><span className="sk-i">{i.icon}</span><span>{i.label}</span></button></li>
+            <li key={i.k}><button type="button" className="sk-b" onClick={i.go} aria-label={t("Share on ", "শেয়ার করুন: ", "शेयर करें: ") + i.label}><span className="sk-i" style={i.k === "wa" ? { background: "#25d366" } : i.k === "fb" ? { background: "#1877f2" } : undefined}>{i.icon}</span><span>{i.label}</span></button></li>
           ))}
         </ul>
         <div className="sk-act">
