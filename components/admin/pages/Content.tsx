@@ -79,6 +79,29 @@ function Contact({ all }: P) {
     </Pane>
   );
 }
+function Receipt({ all }: P) {
+  const s = useSetting(all, "receipt", { name: "", reg_no: "", pan: "", g80_no: "", g80_from: "", g80_to: "", deduction_pct: "50", address: "", signatory: "", signatory_title: "", note: "" });
+  const v = s.val;
+  const set = (k: string) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => s.set({ ...v, [k]: e.target.value });
+  return (
+    <Pane title="Receipts and tax" sub="Printed on every donation receipt and yearly statement that donors download from their account. Receipts only appear for gifts marked Received. Fill in the 80G fields only if the association holds a valid 80G approval; with them empty, receipts say 'acknowledgement of donation' and make no tax claim.">
+      <div className="form-grid">
+        <Field label="Legal name on receipts"><input value={v.name || ""} onChange={set("name")} placeholder="Whistle Blower Association" /></Field>
+        <Field label="Registration number"><input value={v.reg_no || ""} onChange={set("reg_no")} /></Field>
+        <Field label="Association PAN"><input value={v.pan || ""} onChange={set("pan")} /></Field>
+        <Field label="80G approval number" hint="Leave empty if not approved yet."><input value={v.g80_no || ""} onChange={set("g80_no")} /></Field>
+        <Field label="80G valid from" hint="For example 1 Apr 2026."><input value={v.g80_from || ""} onChange={set("g80_from")} /></Field>
+        <Field label="80G valid to"><input value={v.g80_to || ""} onChange={set("g80_to")} /></Field>
+        <Field label="Deduction (% of the gift)" hint="Usually 50 or 100, as stated in your 80G certificate."><input value={v.deduction_pct || ""} onChange={set("deduction_pct")} inputMode="numeric" /></Field>
+        <Field label="Signatory name"><input value={v.signatory || ""} onChange={set("signatory")} /></Field>
+        <Field label="Signatory title"><input value={v.signatory_title || ""} onChange={set("signatory_title")} placeholder="Secretary" /></Field>
+      </div>
+      <Field label="Registered address"><textarea rows={3} value={v.address || ""} onChange={set("address")} /></Field>
+      <Field label="Extra note at the bottom (optional)"><textarea rows={2} value={v.note || ""} onChange={set("note")} /></Field>
+      <SaveBar s={s} />
+    </Pane>
+  );
+}
 function Donate({ all }: P) {
   const s = useSetting(all, "donate", { amounts: [500, 1000, 2500, 5000], note: e3() });
   const v = s.val;
@@ -144,7 +167,7 @@ function List<T extends object>({ all, k, title, sub, blank, render, noun }: P &
 }
 
 const SECTIONS = [
-  { id: "banner", label: "Announcement banner", icon: "mega" }, { id: "contact", label: "Contact details", icon: "phone" }, { id: "donate", label: "Donation page", icon: "heart" },
+  { id: "banner", label: "Announcement banner", icon: "mega" }, { id: "contact", label: "Contact details", icon: "phone" }, { id: "donate", label: "Donation page", icon: "heart" }, { id: "receipt", label: "Receipts and tax", icon: "heart" },
   { id: "stories", label: "Stories", icon: "book" }, { id: "faq", label: "Questions and answers", icon: "help" }, { id: "fallback", label: "Helper fallback", icon: "chat" }, { id: "office", label: "Office and map", icon: "map" },
 ];
 
@@ -164,6 +187,7 @@ export default function Content() {
               {sec === "banner" && <Banner all={all} />}
               {sec === "contact" && <Contact all={all} />}
               {sec === "donate" && <Donate all={all} />}
+              {sec === "receipt" && <Receipt all={all} />}
               {sec === "fallback" && <Fallback all={all} />}
               {sec === "office" && <Office all={all} />}
               {sec === "stories" && <List<{ title: L3; body: L3; image?: string }> all={all} k="stories" noun="story" title="Stories" sub="Short true stories (with permission) shown on the website." blank={() => ({ title: e3(), body: e3(), image: "" })}
