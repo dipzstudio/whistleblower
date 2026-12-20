@@ -140,7 +140,8 @@ export default function ShareKit({ lang, camp, compact }: { lang: Lang; camp: Ca
       const blob = await makePoster(url, camp, lang);
       const file = new File([blob], `fundraiser-${camp.code}.png`, { type: "image/png" });
       const nav = navigator as any;
-      if (nav.canShare && nav.canShare({ files: [file] })) {
+      const phone = window.matchMedia("(pointer: coarse)").matches;   // the system share sheet suits phones; on a computer save + open Instagram works better
+      if (phone && nav.canShare && nav.canShare({ files: [file] })) {
         try { await nav.share({ files: [file], text: `${text} ${link}` }); return; }
         catch (e: any) { if (e?.name === "AbortError") return; /* share sheet refused: use the save-and-copy route below */ }
       }
