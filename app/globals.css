@@ -785,3 +785,5 @@ main > .band:first-child { padding-top: clamp(0.9rem, 2vw, 1.6rem); }
 }
 @media (max-width: 520px) { .ax-gift-act { width: 100%; } .ax-gift-act .btn { margin-left: auto; } .ax-tax .btn { width: 100%; } }
 .ax-hero-cta .btn { display: inline-flex; align-items: center; justify-content: center; }
+.ax-grid { align-items: start; }
+.ax-check { align-content: start; }
